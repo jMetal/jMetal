@@ -29,6 +29,10 @@ only includes the latest entries.
     a series added by the algorithm while Swing painted the chart had no style, which made the legend
     fail with a ``NullPointerException``. The chart no longer shows a blue point at (0, 0) named after
     the algorithm, a placeholder that XChart needs before the first front arrives.
+  - ``CoverageChangeDetector`` is removed. ``DynamicNSGAII`` was its only user, and it compared the
+    IGD of consecutive fronts instead of the distance between them; ``DynamicAlgorithm`` publishes a
+    front when an indicator with the last published front as reference exceeds a threshold
+    (``frontChangeThreshold``).
 
 * [11/19/2026] Dynamic problems:
 
