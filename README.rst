@@ -18,11 +18,11 @@ jMetal project Web site
    :target: https://jmetal.readthedocs.io/?badge=latest
 
 jMetal is a Java-based framework for multi-objective optimization with metaheuristics.
-The last stable version is 7.11.
+The last stable version is 8.0.
 The most recent documentation is hosted in https://jmetal.readthedocs.io.
 
 
-jMetal 7.11 is a Maven project structured in the following sub-projects:
+jMetal 8.0 is a Maven project structured in the following sub-projects:
 
 +---------------------+------------------------------------+
 | Sub-project         |  Contents                          | 
@@ -91,6 +91,11 @@ Install dependencies and run::
 
 Changelog
 ---------
+
+* [11/23/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
+  FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior, and
+  ``CoverageChangeDetector`` and the field ``keyHit`` of ``TerminationByKeyboard`` are removed. See the
+  changelog section of the documentation for the complete list.
 
 * [11/19/2026] New InDM2, the interactive dynamic algorithm of Nebro et al. (2018), without streaming
   frameworks, on a new ``DynamicAlgorithm`` that can be stopped with a stopping condition or a stop

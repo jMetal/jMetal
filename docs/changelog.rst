@@ -4,6 +4,21 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
+* [11/23/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
+
+  - The results of FDA1, FDA2 and FDA3 with their default settings are not comparable with those of
+    earlier versions: FDA2 implements the original definition (the former one is ``FDA2Mod``), FDA1 has
+    20 variables instead of 100, and FDA3 has five variables in x_I instead of one. FDA4 and FDA5 have
+    the number of objectives given. The method ``evalH`` of FDA1 is no longer available.
+  - ``DynamicNSGAII`` has another constructor and another behavior, it no longer extends ``NSGAII``, and
+    its observable is given by ``observable()``; its results are not comparable with those of earlier
+    versions.
+  - ``CoverageChangeDetector`` and the public field ``keyHit`` of ``TerminationByKeyboard`` are removed.
+
+  New in this release: InDM2 and the support for dynamic algorithms, the problems DF1-DF14, the
+  adaptive stopping criterion ``TerminationByMutualDominationRate``, and the termination conditions
+  ``TerminationByUserRequest`` and ``TerminationByAnyOf``. The entries below give the details.
+
 * [11/19/2026] Dynamic algorithms (see the dynamic optimization page of the documentation):
 
   - New ``DynamicAlgorithm`` (package ``org.uma.jmetal.algorithm.dynamic``), which runs a metaheuristic
