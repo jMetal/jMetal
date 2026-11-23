@@ -32,8 +32,9 @@ only includes the latest entries.
     streaming frameworks, with WASF-GA, R-NSGA-II or SMPSO/RP: the reference points of the decision
     maker can change during the run from any thread (``KeyboardReferencePointReader`` reads them from
     the console). Unlike the version of jMetalSP, it can be stopped, restarts the population once when
-    the reference points change, and does not restart it at the end of every round.
-  - **``DynamicNSGAII`` has changed its constructor and its behavior.** It ran forever, advanced the
+    the reference points change, and does not restart it at the end of every round (Algorithm 1 of the
+    paper does not include that restart, although its Section 3 says that the algorithm starts again).
+  - ``DynamicNSGAII`` **has changed its constructor and its behavior.** It ran forever, advanced the
     time of the problem once per round of evaluations, restarted the population at the end of every
     round whether the problem had changed or not, and compared each front with a list that the restart
     had already modified. It now runs on ``DynamicAlgorithm``, advances the time with the generations,
@@ -59,8 +60,8 @@ only includes the latest entries.
     (``scripts/df_reference_values.py``).
   - **FDA2 now implements the original definition of Farina, Deb and Amato (2004), so the results
     obtained with it in earlier versions are not comparable.** It implemented FDA2mod, the redesign
-    of Mehnen, Wagner and Rudolph (2006), which is now the class ``FDA2Mod``; this is the problem
-    used in the experiments of InDM2, whose paper describes the original FDA2.
+    of Mehnen, Wagner and Rudolph (2006), which is now the class ``FDA2Mod``; it is also the FDA2 of
+    jMetalSP, presumably the one of the experiments of InDM2, whose paper describes the original FDA2.
   - FDA1 has 20 variables by default, as suggested in the paper, instead of 100, and its constructor
     with an observable, which ignored it, is deprecated. FDA3 has five variables in x_I by default
     instead of one (``new FDA3(31, 2, 1)`` gives the former setting). FDA4 and FDA5 have the number
@@ -247,8 +248,8 @@ only includes the latest entries.
 
 * [11/03/2026] Fixed the binary tournament of ``AsynchronousMultiThreadedNSGAII``: it compared the ranks
   of a ranking of its own that nobody computed, so every solution had rank -1 and the parents were
-  chosen by crowding distance only. **The results obtained with this algorithm and with
-  ``AsynchronousMultiThreadedNSGAIIWithUnboundedArchive`` in earlier versions are not comparable with
+  chosen by crowding distance only. **The results obtained with this algorithm and with**
+  ``AsynchronousMultiThreadedNSGAIIWithUnboundedArchive`` **in earlier versions are not comparable with
   those of this version.** The tournament and the replacement now share the ranking, and a new
   constructor takes it, e.g. a ``FastNonDominatedSortRanking`` with a
   ``DominanceWithConstraintsComparator`` to follow the constrained-domination principle.
@@ -263,7 +264,7 @@ only includes the latest entries.
 * [10/29/2026] Fixed the ``CURRENT_TO_RAND_1_BIN`` and ``CURRENT_TO_RAND_1_EXP`` variants of
   ``DifferentialEvolutionCrossover``: they had no mutation, so every mutated variable was set to 0
   (and then repaired into its bounds). **The results obtained with these variants in earlier
-  versions, including those of configurations of ``jmetal-auto`` that choose them, are not valid.**
+  versions, including those of configurations of** ``jmetal-auto`` **that choose them, are not valid.**
   They now apply current-to-rand/1, ``x + F (r3 - x) + F (r1 - r2)``, with the same factor F for both
   terms, and an unknown mutation type throws a ``JMetalException`` instead of yielding 0.
 
@@ -575,7 +576,7 @@ only includes the latest entries.
   problems with constraints,
   because C-RVEA combined with the non-dominated filter of RVEA* lets infeasible solutions remove
   every feasible one (see the `documentation
-  <https://jmetal.readthedocs.io/en/latest/constrained-rvea.html>`_).
+  <https://jmetal.readthedocs.io/en/latest/constrained-rvea.html>`__).
 
 * [10/20/2026] Fixed ``LIRCMOP14``: it declared three constraints and computed the third one, the
   ring between radii 1.6 and 1.75, but did not store it, so that constraint was never violated.
@@ -617,7 +618,7 @@ only includes the latest entries.
   ``SMSEMOAReplacement`` ranks the whole population instead of updating it incrementally when the
   solutions have constraints, so it honors the comparator of its ranking; the default ranking of
   ``SMSEMOABuilder`` ignores constraints, so a constraint-aware ranking must be set to use it (see
-  the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`_). Results on
+  the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`__). Results on
   problems without constraints do not change.
 
 * [10/15/2026] The Maven build pins ``maven-surefire-plugin`` to 3.5.3 (and upgrades
@@ -820,4 +821,4 @@ only includes the latest entries.
 
 * [3/28/2022] The CF benchmark of constrained multi-objective problems, defined in `Constrained Multiobjective Optimization: Test Problem Construction and Performance Evaluations <https://doi.org/10.1109/TEVC.2020.3011829>`_, has been included.
 
-* [3/28/2022] The constraint handling code has been refactorized and the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`_ has been updated.
+* [3/28/2022] The constraint handling code has been refactorized and the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`__ has been updated.

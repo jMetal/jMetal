@@ -23,7 +23,9 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  * restarted with one strategy when the reference points change and with another one when the
  * problem changes (only once if both change at the same time), and the approximation of the region
  * of interest is sent to the observers at the end of each round of iterations, if it differs
- * significantly from the last one sent (see {@link DynamicAlgorithm}). The observers also receive the
+ * significantly from the last one sent (see {@link DynamicAlgorithm}). Section 3 of the paper also
+ * says that the algorithm starts again when a round ends, which jMetalSP does by restarting the
+ * population; this class follows Algorithm 1, which does not. The observers also receive the
  * key {@code REFERENCE_POINTS}, and an event {@link #REFERENCE_POINTS_CHANGE}, without solutions,
  * when the reference points change.
  *

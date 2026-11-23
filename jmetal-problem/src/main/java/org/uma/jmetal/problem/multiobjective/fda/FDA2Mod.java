@@ -15,8 +15,8 @@ import org.uma.jmetal.util.errorchecking.Check;
  * </pre>
  *
  * <p>x_II are the variables x_2, ..., x_{1 + n / 2} and x_III the rest. H is not periodic: it grows
- * with t. This is the FDA2 of jMetalSP and of jMetal up to version 7.11, the one used in the
- * experiments of InDM2 (Nebro et al., Swarm and Evolutionary Computation, 2018), whose Eq. (5)
+ * with t. This is the FDA2 of jMetalSP and of jMetal up to version 7.11, presumably the one used in
+ * the experiments of InDM2 (Nebro et al., Swarm and Evolutionary Computation, 2018), whose Eq. (5)
  * describes the original FDA2 instead.
  *
  * @author Cristóbal Barba <cbarba@lcc.uma.es>

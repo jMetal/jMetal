@@ -152,6 +152,9 @@ The examples ``InDM2WithWASFGARunner``, ``InDM2WithRNSGAIIRunner`` and ``InDM2Wi
 
 Compared with the version of jMetalSP, this one can be stopped, applies the changes between
 iterations instead of while the population is being evaluated, restarts the population once (not
-twice) when the reference points change, and does not restart it at the end of every round, which
-Algorithm 1 of the paper does not do either. The experiments of the paper used the FDA2 of jMetalSP,
-which is ``FDA2Mod``; its Eq. (5) describes the original FDA2, with 0.75 instead of 0.7 in ``H(t)``.
+twice) when the reference points change, and does not restart it at the end of every round. On this
+point the paper is ambiguous: Section 3 says that the underlying algorithm has to start again when a
+round ends, as jMetalSP does, but Algorithm 1 only restarts the population when the reference points or
+the problem change, which is what this version follows. The FDA2 of jMetalSP, presumably the one of the
+experiments of the paper, is ``FDA2Mod``; Eq. (5) of the paper describes the original FDA2, with 0.75
+instead of 0.7 in ``H(t)``.
