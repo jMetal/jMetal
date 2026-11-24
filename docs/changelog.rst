@@ -4,7 +4,7 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
-* [11/23/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
+* [11/24/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
 
   - The results of FDA1, FDA2 and FDA3 with their default settings are not comparable with those of
     earlier versions: FDA2 implements the original definition (the former one is ``FDA2Mod``), FDA1 has
@@ -27,13 +27,15 @@ only includes the latest entries.
     iterations: ``restartAtTheEndOfEachRound``), publishes the front at the end of each round if it
     differs from the last one published, and ends with a ``DynamicStoppingCondition`` (iterations,
     evaluations including the re-evaluations, rounds, changes of the problem or computing time) or with
-    ``requestStop()``. Stepwise versions of NSGA-II, R-NSGA-II, WASF-GA and SMPSO/RP, and
+    ``requestStop()``. If the run ends with a change of the problem, the search is not restarted, so the
+    result is the front found before that change. Stepwise versions of NSGA-II, R-NSGA-II, WASF-GA and SMPSO/RP, and
     ``PeriodicProblemUpdater``, a clock that updates the problem.
   - New InDM2 (Nebro et al., Swarm and Evolutionary Computation, 2018), ported from jMetalSP without
     streaming frameworks, with WASF-GA, R-NSGA-II or SMPSO/RP: the reference points of the decision
     maker can change during the run from any thread (``KeyboardReferencePointReader`` reads them from
     the console). Unlike the version of jMetalSP, it can be stopped and restarts the population once when
-    the reference points change. As in jMetalSP, it also restarts it after each round.
+    the reference points change. As in jMetalSP, it also restarts it after each round, which
+    ``restartAtTheEndOfEachRound(false)`` disables.
   - ``DynamicNSGAII`` **has changed its constructor and its behavior.** It ran forever, advanced the
     time of the problem once per round of evaluations, restarted the population at the end of every
     round whether the problem had changed or not, and compared each front with a list that the restart

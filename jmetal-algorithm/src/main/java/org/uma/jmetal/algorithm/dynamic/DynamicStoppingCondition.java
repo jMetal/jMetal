@@ -7,7 +7,7 @@ import org.uma.jmetal.util.errorchecking.Check;
  * and the run also ends when {@link DynamicAlgorithm#requestStop()} is called.
  *
  * <p>{@link #afterEvaluations(long)} counts all the evaluations, so the re-evaluations of the
- * population after each change take part of the budget. {@link #afterIterations(long)} counts
+ * population after each restart take part of the budget. {@link #afterIterations(long)} counts
  * generations, as the protocol of the CEC 2018 competition on dynamic multiobjective optimisation
  * (whose budget of 100 (30 tau_t + 50) evaluations is 30 tau_t + 50 generations of 100 solutions),
  * and {@link #afterProblemChanges(int)} reproduces its 30 changes per run.

@@ -52,7 +52,8 @@ public class InDM2<S extends Solution<?>> extends DynamicAlgorithm<S> {
    *
    * @param interactiveAlgorithm the reference point-based algorithm
    * @param problem the dynamic problem
-   * @param restartStrategyForProblemChange the restart strategy applied when the problem changes
+   * @param restartStrategyForProblemChange the restart strategy applied when the problem changes and
+   *     when a round ends
    * @param restartStrategyForReferencePointChange the one applied when the reference points change
    * @param iterationsPerRound the iterations of a round
    */

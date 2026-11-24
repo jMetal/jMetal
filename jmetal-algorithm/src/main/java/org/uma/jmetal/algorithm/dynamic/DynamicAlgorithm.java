@@ -140,7 +140,10 @@ public class DynamicAlgorithm<S extends Solution<?>>
     return this;
   }
 
-  /** If true, the observers also receive the front just before each restart for a change. */
+  /**
+   * If true, the observers also receive the front found before each change of the problem, also when
+   * the run ends with that change, unless another external event has already restarted the search.
+   */
   public DynamicAlgorithm<S> notifyProblemChanges(boolean notifyProblemChanges) {
     this.notifyProblemChanges = notifyProblemChanges;
     return this;

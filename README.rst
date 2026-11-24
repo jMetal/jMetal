@@ -92,7 +92,7 @@ Install dependencies and run::
 Changelog
 ---------
 
-* [11/23/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
+* [11/24/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
   FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior, and
   ``CoverageChangeDetector`` and the field ``keyHit`` of ``TerminationByKeyboard`` are removed. See the
   changelog section of the documentation for the complete list.

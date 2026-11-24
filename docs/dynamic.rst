@@ -4,7 +4,7 @@ Dynamic optimization
 ====================
 
 :Author: Antonio J. Nebro
-:Date: 2026-11-19
+:Date: 2026-11-24
 
 A dynamic multi-objective problem changes during the search: its Pareto front, its Pareto set or both
 depend on a time instant ``t``. jMetal includes dynamic problems, a loop that runs a metaheuristic on
@@ -48,10 +48,10 @@ metaheuristic that can be run one iteration at a time, on a dynamic problem:
         the external events have not restarted the search: restart it at the beginning of the next
         iteration, if there is one
 
-* **Restarts.** By default, the search is restarted only when the problem changes: a ``RestartStrategy`` removes
-  part of the population and creates new solutions (``RemoveNRandomSolutions``,
-  ``RemoveNSolutionsAccordingToTheHypervolumeContribution``, ``CreateNRandomSolutions``...), and the
-  whole population is evaluated again, because the objectives of the solutions that remain are no
+* **Restarts.** By default, the search is restarted only when the problem changes: a
+  ``RestartStrategy`` removes part of the population and creates new solutions
+  (``RemoveNRandomSolutions``, ``RemoveNSolutionsAccordingToTheHypervolumeContribution``,
+  ``CreateNRandomSolutions``...), and the whole population is evaluated again, because the objectives of the solutions that remain are no
   longer valid. The stepwise algorithms also reset the state that depends on the old objectives
   (archives of leaders, memories, ideal and nadir points). With
   ``restartAtTheEndOfEachRound(true)``, the default in InDM2, the search is also restarted with that
@@ -68,15 +68,17 @@ metaheuristic that can be run one iteration at a time, on a dynamic problem:
   last one sent (``frontChangeThreshold(indicator, threshold)``, IGD by default) is greater than the
   threshold; with a threshold of 0 every round is sent. The front is sent before the changes of that
   iteration are applied, so it is always the front of the problem with which it was computed. With
-  ``notifyProblemChanges(true)`` the observers also receive the front just before each restart.
+  ``notifyProblemChanges(true)`` the observers also receive the front found before each change of
+  the problem, also when the run ends with that change.
 * **Stopping.** The run ends when a ``DynamicStoppingCondition`` is met (``afterIterations``,
   ``afterEvaluations``, ``afterRounds``, ``afterProblemChanges``, ``afterComputingTime``, combined with
   ``or``; ``never()`` by default), or when ``requestStop()`` is called from any thread (a button of a
   user interface, an endpoint of a web application). The algorithm ends the current iteration, and
   ``result()`` gives the current front. If the problem changes in the last iteration, the search is not
-  restarted, so that front is the one found before the change.
+  restarted, so that front is the one found before the change. The restart for new reference points in
+  InDM2 is made at once, so a run that ends in that iteration gives the restarted population.
 * **Counting evaluations.** ``afterEvaluations`` counts all the evaluations, including the
-  re-evaluations of the population after each change, so frequent changes leave less budget for the
+  re-evaluations of the population after each restart, so frequent restarts leave less budget for the
   search. ``afterIterations`` counts generations, as the CEC 2018 protocol, whose budget of
   ``100 (30 tau_t + 50)`` evaluations is ``30 tau_t + 50`` generations of 100 solutions, and
   ``afterProblemChanges(30)`` reproduces its 30 changes per run.
@@ -164,6 +166,7 @@ ends, with the strategy for the changes of the problem: Section 3 of the paper s
 algorithm has to start again, although Algorithm 1 does not show that restart.
 ``indm2.restartAtTheEndOfEachRound(false)`` disables it. If a run is stopped in the middle of a round,
 ``result()`` gives the front of that unfinished round; the observers have the fronts of the finished
-ones. The FDA2 of jMetalSP, presumably the one of the
-experiments of the paper, is ``FDA2Mod``; Eq. (5) of the paper describes the original FDA2, with 0.75
-instead of 0.7 in ``H(t)``.
+ones.
+
+The FDA2 of jMetalSP, presumably the one of the experiments of the paper, is ``FDA2Mod``; Eq. (5) of the
+paper describes the original FDA2, with 0.75 instead of 0.7 in ``H(t)``.
