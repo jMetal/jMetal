@@ -115,6 +115,47 @@ class InDM2Test {
   }
 
   @Nested
+  @DisplayName("When a round ends")
+  class WhenARoundEnds {
+    @BeforeEach
+    void setUp() {
+      indm2 =
+          new InDM2<>(algorithm, problem, problemChangeStrategy, referencePointChangeStrategy, 1);
+      indm2.stoppingCondition(DynamicStoppingCondition.afterIterations(2));
+    }
+
+    @Test
+    @DisplayName("given no changes, then the search is restarted with the problem strategy")
+    void givenNoChanges_thenTheSearchIsRestartedWithTheProblemStrategy() {
+      indm2.run();
+
+      verify(algorithm, times(1)).restart(any(), any());
+      verify(algorithm).restart(problemChangeStrategy, problem);
+    }
+
+    @Test
+    @DisplayName("given new points, then the search is restarted only once, with their strategy")
+    void givenNewPoints_thenTheSearchIsRestartedOnlyOnceWithTheirStrategy() {
+      indm2.updateReferencePoints(NEW_POINTS);
+
+      indm2.run();
+
+      verify(algorithm, times(1)).restart(any(), any());
+      verify(algorithm).restart(referencePointChangeStrategy, problem);
+    }
+
+    @Test
+    @DisplayName("given the restart of each round is disabled, then the search is not restarted")
+    void givenTheRestartOfEachRoundIsDisabled_thenTheSearchIsNotRestarted() {
+      indm2.restartAtTheEndOfEachRound(false);
+
+      indm2.run();
+
+      verify(algorithm, never()).restart(any(), any());
+    }
+  }
+
+  @Nested
   @DisplayName("When wrong reference points are given")
   class WhenWrongReferencePointsAreGiven {
     @Test

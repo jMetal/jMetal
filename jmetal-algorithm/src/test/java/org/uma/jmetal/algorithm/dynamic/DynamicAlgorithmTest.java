@@ -256,6 +256,53 @@ class DynamicAlgorithmTest {
     }
 
     @Test
+    @DisplayName("given the restart of each round, then the search is restarted between rounds")
+    void givenTheRestartOfEachRound_thenTheSearchIsRestartedBetweenRounds() {
+      var dynamicAlgorithm = dynamicAlgorithm(2);
+      dynamicAlgorithm
+          .restartAtTheEndOfEachRound(true)
+          .stoppingCondition(DynamicStoppingCondition.afterIterations(5));
+
+      dynamicAlgorithm.run();
+
+      InOrder order = inOrder(algorithm);
+      order.verify(algorithm, times(2)).step();
+      order.verify(algorithm).restart(restartStrategy, problem);
+      order.verify(algorithm, times(2)).step();
+      order.verify(algorithm).restart(restartStrategy, problem);
+      order.verify(algorithm).step();
+      assertThat(dynamicAlgorithm.status().evaluations()).isEqualTo(8L * POPULATION_SIZE);
+      assertThat(dynamicAlgorithm.status().problemChanges()).isZero();
+    }
+
+    @Test
+    @DisplayName("given the restart of each round, when the run ends with a round, then it is not restarted")
+    void givenTheRestartOfEachRound_whenTheRunEndsWithARound_thenItIsNotRestarted() {
+      var dynamicAlgorithm = dynamicAlgorithm(2);
+      dynamicAlgorithm
+          .restartAtTheEndOfEachRound(true)
+          .stoppingCondition(DynamicStoppingCondition.afterRounds(1));
+
+      dynamicAlgorithm.run();
+
+      verify(algorithm, never()).restart(any(), any());
+    }
+
+    @Test
+    @DisplayName("given the restart of each round, when the problem changes as it ends, then it is restarted once")
+    void givenTheRestartOfEachRound_whenTheProblemChangesAsItEnds_thenItIsRestartedOnce() {
+      when(problem.hasChanged()).thenReturn(false, true, false);
+      var dynamicAlgorithm = dynamicAlgorithm(2);
+      dynamicAlgorithm
+          .restartAtTheEndOfEachRound(true)
+          .stoppingCondition(DynamicStoppingCondition.afterIterations(3));
+
+      dynamicAlgorithm.run();
+
+      verify(algorithm, times(1)).restart(restartStrategy, problem);
+    }
+
+    @Test
     @DisplayName("given a restart, then the round is not reset")
     void givenARestart_thenTheRoundIsNotReset() {
       when(problem.hasChanged()).thenReturn(false, true, false);
