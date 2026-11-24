@@ -17,21 +17,24 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  * Computation 40:184-195, 2018 (https://doi.org/10.1016/j.swevo.2018.02.004).
  *
  * <p>It runs a reference point-based algorithm (WASF-GA, R-NSGA-II or SMPSO/RP; see the {@code
- * Stepwise} classes of {@code org.uma.jmetal.algorithm.dynamic.stepwise}) on a dynamic problem, and
- * lets the decision maker change the reference points during the run with {@link
+ * Stepwise} classes of {@code org.uma.jmetal.algorithm.dynamic.stepwise}) on a dynamic problem,
+ * and lets the decision maker change the reference points during the run with {@link
  * #updateReferencePoints(List)}, from any thread. As in Algorithm 1 of the paper, the search is
  * restarted with one strategy when the reference points change and with another one when the
  * problem changes (only once if both change at the same time), and the approximation of the region
  * of interest is sent to the observers at the end of each round of iterations, if it differs
- * significantly from the last one sent (see {@link DynamicAlgorithm}). Section 3 of the paper also
- * says that the algorithm starts again when a round ends, which jMetalSP does by restarting the
- * population; this class follows Algorithm 1, which does not. The observers also receive the
- * key {@code REFERENCE_POINTS}, and an event {@link #REFERENCE_POINTS_CHANGE}, without solutions,
- * when the reference points change.
+ * significantly from the last one sent (see {@link DynamicAlgorithm}). When a round ends, the
+ * search is restarted with the strategy for the changes of the problem, as in jMetalSP: Section 3
+ * of the paper says that the algorithm has to start again, although Algorithm 1 does not show it.
+ * {@link #restartAtTheEndOfEachRound(boolean)} with false disables this restart. The observers
+ * also receive the key {@code REFERENCE_POINTS}, and an event {@link #REFERENCE_POINTS_CHANGE},
+ * without solutions, when the reference points change.
  *
  * <p>The time of the problem changes with {@link #updateProblem(int)}, called by an external clock
  * or data source. The run ends when its stopping condition is met (never, by default) or when
- * {@link #requestStop()} is called; the version of jMetalSP had to be killed.
+ * {@link #requestStop()} is called; the version of jMetalSP had to be killed. As each round starts
+ * again, {@link #result()} after a stop in the middle of a round gives the front of an unfinished
+ * round; the observers have the fronts of the finished ones.
  *
  * @param <S> the type of the solutions
  */
@@ -66,6 +69,7 @@ public class InDM2<S extends Solution<?>> extends DynamicAlgorithm<S> {
         restartStrategyForProblemChange,
         iterationsPerRound);
     Check.notNull(restartStrategyForReferencePointChange);
+    restartAtTheEndOfEachRound(true);
     this.interactiveAlgorithm = interactiveAlgorithm;
     this.restartStrategyForReferencePointChange = restartStrategyForReferencePointChange;
   }

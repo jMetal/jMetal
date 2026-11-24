@@ -17,7 +17,8 @@ import org.uma.jmetal.util.restartstrategy.impl.RemoveNSolutionsAccordingToTheHy
  * Builder of {@link InDM2}, with the defaults of Table 1 of the paper: when the problem changes,
  * half of the population is removed according to its contribution to the hypervolume and replaced
  * by random solutions; when the reference points change, the whole population is replaced by random
- * solutions. A round has 250 iterations by default (25,000 evaluations with a population of 100),
+ * solutions. The search is also restarted when a round ends, with the strategy for the changes
+ * of the problem. A round has 250 iterations by default (25,000 evaluations with 100 solutions),
  * every round is published, and the run only ends with {@link InDM2#requestStop()}.
  *
  * @param <S> the type of the solutions

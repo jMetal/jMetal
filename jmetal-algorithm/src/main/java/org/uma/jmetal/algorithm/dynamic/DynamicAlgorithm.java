@@ -32,6 +32,8 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  *   react to other external events (e.g. new reference points; see InDM2)
  *   if the problem has changed: restart the search (part of the population is replaced and the
  *       whole population is evaluated again)
+ *   if a round has finished, the search has not been restarted and the restart of each round is
+ *       set: restart the search at the beginning of the next iteration, if there is one
  * </pre>
  *
  * <p>The front of a round is published before the changes are applied, so it is always the front of
@@ -43,12 +45,13 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  * clock, a data stream), which call {@link #updateProblem(int)}. External updates are queued and
  * applied between iterations, so the problem never changes in the middle of an evaluation.
  *
- * <p>The search is restarted only when the problem changes. A round is a fixed number of iterations,
- * which a restart does not reset; at the end of each round, the front is published if there is no
- * previous one or if its distance (IGD by default) to the last one published is greater than a
- * threshold (0 by default, so every round is published). The run ends when the {@link
- * DynamicStoppingCondition} is met (never, by default) or when {@link #requestStop()} is called
- * from any thread; {@link #result()} then gives the current front.
+ * <p>By default, the search is restarted only when the problem changes; {@link
+ * #restartAtTheEndOfEachRound(boolean)} also restarts it when a round ends. A round is a fixed
+ * number of iterations, which a restart does not reset; at the end of each round, the front is
+ * published if there is no previous one or if its distance (IGD by default) to the last one
+ * published is greater than a threshold (0 by default, so every round is published). The run ends
+ * when the {@link DynamicStoppingCondition} is met (never, by default) or when {@link
+ * #requestStop()} is called from any thread; {@link #result()} then gives the current front.
  *
  * <p>The observers receive a map with the keys {@code EVENT} ({@link #ROUND_END}, or {@link
  * #PROBLEM_CHANGE} if {@link #notifyProblemChanges(boolean)} is set, with the front before the
@@ -74,6 +77,7 @@ public class DynamicAlgorithm<S extends Solution<?>>
   private DynamicStoppingCondition stoppingCondition = DynamicStoppingCondition.never();
   private boolean timeDrivenByIterations = false;
   private boolean notifyProblemChanges = false;
+  private boolean restartAtTheEndOfEachRound = false;
   private QualityIndicator frontChangeIndicator = new InvertedGenerationalDistance();
   private double frontChangeThreshold = 0.0;
 
@@ -141,6 +145,18 @@ public class DynamicAlgorithm<S extends Solution<?>>
   }
 
   /**
+   * If true, the search is also restarted when a round ends, with the strategy for the changes of
+   * the problem, so each round solves the problem again (false by default). It is restarted only
+   * once if the problem or another external event restarts it in the same iteration. The restart is
+   * made before the next iteration, so if the run ends with the round, {@link #result()} gives the
+   * front of that round.
+   */
+  public DynamicAlgorithm<S> restartAtTheEndOfEachRound(boolean restartAtTheEndOfEachRound) {
+    this.restartAtTheEndOfEachRound = restartAtTheEndOfEachRound;
+    return this;
+  }
+
+  /**
    * Sets when the front of a round is published: when the indicator, with the last front published
    * as reference, is greater than the threshold. A threshold of 0 publishes every round.
    */
@@ -172,12 +188,17 @@ public class DynamicAlgorithm<S extends Solution<?>>
   public void run() {
     startTime = System.currentTimeMillis();
     evaluations += algorithm.initialize();
+    boolean restartPending = false;
 
     while (!stopRequested.get() && !stoppingCondition.isMet(status())) {
+      if (restartPending) {
+        restart(restartStrategyForProblemChange);
+      }
       evaluations += algorithm.step();
       iterations++;
       iterationsInRound++;
-      if (iterationsInRound >= iterationsPerRound) {
+      boolean roundEnded = iterationsInRound >= iterationsPerRound;
+      if (roundEnded) {
         endTheRound();
       }
 
@@ -191,8 +212,10 @@ public class DynamicAlgorithm<S extends Solution<?>>
             notifyObservers(PROBLEM_CHANGE, algorithm.result());
           }
           restart(restartStrategyForProblemChange);
+          restarted = true;
         }
       }
+      restartPending = restartAtTheEndOfEachRound && roundEnded && !restarted;
     }
   }
 
