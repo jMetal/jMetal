@@ -142,6 +142,21 @@ class DynamicAlgorithmTest {
     }
 
     @Test
+    @DisplayName("given the run ends with a change, then the search is not restarted after it")
+    void givenTheRunEndsWithAChange_thenTheSearchIsNotRestartedAfterIt() {
+      when(problem.hasChanged()).thenReturn(true).thenReturn(false).thenReturn(true);
+      var dynamicAlgorithm = dynamicAlgorithm(100);
+      dynamicAlgorithm.stoppingCondition(DynamicStoppingCondition.afterProblemChanges(2));
+
+      dynamicAlgorithm.run();
+
+      verify(algorithm, times(3)).step();
+      verify(algorithm, times(1)).restart(restartStrategy, problem);
+      assertThat(dynamicAlgorithm.status().problemChanges()).isEqualTo(2);
+      assertThat(dynamicAlgorithm.status().evaluations()).isEqualTo(5L * POPULATION_SIZE);
+    }
+
+    @Test
     @DisplayName("given no change, then the search is never restarted")
     void givenNoChange_thenTheSearchIsNeverRestarted() {
       var dynamicAlgorithm = dynamicAlgorithm(2);
@@ -245,7 +260,7 @@ class DynamicAlgorithmTest {
       @SuppressWarnings("unchecked")
       Observer<Map<String, Object>> observer = mock(Observer.class);
       var dynamicAlgorithm = dynamicAlgorithm(1);
-      dynamicAlgorithm.stoppingCondition(DynamicStoppingCondition.afterIterations(1));
+      dynamicAlgorithm.stoppingCondition(DynamicStoppingCondition.afterIterations(2));
       dynamicAlgorithm.observable().register(observer);
 
       dynamicAlgorithm.run();

@@ -58,7 +58,7 @@ class DynamicNSGAIITest {
       assertThat(algorithm.status().problemChanges()).isEqualTo(30);
       assertThat(algorithm.status().iterations()).isEqualTo(60);
       assertThat(algorithm.status().evaluations())
-          .isEqualTo(POPULATION_SIZE + 60L * POPULATION_SIZE + 30L * POPULATION_SIZE);
+          .isEqualTo(POPULATION_SIZE + 60L * POPULATION_SIZE + 29L * POPULATION_SIZE);
       assertThat(problem.time()).isEqualTo(3.0);
       assertThat(algorithm.result()).isNotEmpty();
     }

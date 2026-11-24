@@ -30,10 +30,10 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  *       significantly different from the last one published
  *   update the time of the problem (with the iteration counter, or with the pending external updates)
  *   react to other external events (e.g. new reference points; see InDM2)
- *   if the problem has changed: restart the search (part of the population is replaced and the
- *       whole population is evaluated again)
- *   if a round has finished, the search has not been restarted and the restart of each round is
- *       set: restart the search at the beginning of the next iteration, if there is one
+ *   if the problem has changed, or a round has finished and the restart of each round is set, and
+ *       the external events have not restarted the search: restart it at the beginning of the next
+ *       iteration, if there is one (part of the population is replaced and the whole population is
+ *       evaluated again)
  * </pre>
  *
  * <p>The front of a round is published before the changes are applied, so it is always the front of
@@ -51,7 +51,9 @@ import org.uma.jmetal.util.restartstrategy.RestartStrategy;
  * published if there is no previous one or if its distance (IGD by default) to the last one
  * published is greater than a threshold (0 by default, so every round is published). The run ends
  * when the {@link DynamicStoppingCondition} is met (never, by default) or when {@link
- * #requestStop()} is called from any thread; {@link #result()} then gives the current front.
+ * #requestStop()} is called from any thread; {@link #result()} then gives the current front. If the
+ * problem changes in the last iteration, the search is not restarted, so the front is the one found
+ * before that change, with the objectives of the problem before it.
  *
  * <p>The observers receive a map with the keys {@code EVENT} ({@link #ROUND_END}, or {@link
  * #PROBLEM_CHANGE} if {@link #notifyProblemChanges(boolean)} is set, with the front before the
@@ -204,6 +206,7 @@ public class DynamicAlgorithm<S extends Solution<?>>
 
       updateTheTimeOfTheProblem();
       boolean restarted = reactToExternalEvents();
+      restartPending = restartAtTheEndOfEachRound && roundEnded && !restarted;
       if (problem.hasChanged()) {
         problem.clearChanged();
         problemChanges++;
@@ -211,11 +214,9 @@ public class DynamicAlgorithm<S extends Solution<?>>
           if (notifyProblemChanges) {
             notifyObservers(PROBLEM_CHANGE, algorithm.result());
           }
-          restart(restartStrategyForProblemChange);
-          restarted = true;
+          restartPending = true;
         }
       }
-      restartPending = restartAtTheEndOfEachRound && roundEnded && !restarted;
     }
   }
 

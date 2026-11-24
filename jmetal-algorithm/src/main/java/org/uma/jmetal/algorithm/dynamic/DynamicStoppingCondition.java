@@ -39,7 +39,10 @@ public interface DynamicStoppingCondition {
     return status -> status.rounds() >= rounds;
   }
 
-  /** Ends the run after the algorithm has reacted to the given number of changes of the problem. */
+  /**
+   * Ends the run when the problem has changed the given number of times; the search is not restarted
+   * after the last change, so the result is the front found before it.
+   */
   static DynamicStoppingCondition afterProblemChanges(int changes) {
     Check.that(changes > 0, () -> "The number of changes must be positive: " + changes);
     return status -> status.problemChanges() >= changes;
