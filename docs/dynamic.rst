@@ -45,13 +45,18 @@ metaheuristic that can be run one iteration at a time, on a dynamic problem:
     update the time of the problem
     react to other external events (e.g. new reference points in InDM2)
     if the problem has changed: restart the search
+    if a round has finished, the search has not been restarted and the restart of each round is
+        set: restart the search at the beginning of the next iteration, if there is one
 
-* **Restarts.** The search is restarted only when the problem changes: a ``RestartStrategy`` removes
+* **Restarts.** By default, the search is restarted only when the problem changes: a ``RestartStrategy`` removes
   part of the population and creates new solutions (``RemoveNRandomSolutions``,
   ``RemoveNSolutionsAccordingToTheHypervolumeContribution``, ``CreateNRandomSolutions``...), and the
   whole population is evaluated again, because the objectives of the solutions that remain are no
   longer valid. The stepwise algorithms also reset the state that depends on the old objectives
-  (archives of leaders, memories, ideal and nadir points).
+  (archives of leaders, memories, ideal and nadir points). With
+  ``restartAtTheEndOfEachRound(true)``, the default in InDM2, the search is also restarted with that
+  strategy when a round ends, before the next iteration; it is restarted only once if the problem
+  changes at the same time.
 * **Time of the problem.** With ``timeDrivenByIterations(true)`` the algorithm passes its iteration
   counter to the problem after each iteration, which is the protocol of the FDA and CEC 2018
   benchmarks. Otherwise the time only changes with ``updateProblem(counter)``, which any thread can
@@ -120,7 +125,8 @@ uses Java threads only.
 * **Defaults** (``InDM2Builder``, Table 1 of the paper): when the problem changes, half of the
   population is removed according to its contribution to the hypervolume and replaced by random
   solutions; when the reference points change, the whole population is replaced; rounds of 250
-  iterations; the run ends only with ``requestStop()``.
+  iterations, after which the search is restarted with the strategy for the changes of the problem;
+  the run ends only with ``requestStop()``.
 
 .. code-block:: java
 
@@ -151,10 +157,12 @@ The examples ``InDM2WithWASFGARunner``, ``InDM2WithRNSGAIIRunner`` and ``InDM2Wi
 (package ``org.uma.jmetal.algorithm.examples.multiobjective.indm2``) run it on FDA2, FDA3 and DF1.
 
 Compared with the version of jMetalSP, this one can be stopped, applies the changes between
-iterations instead of while the population is being evaluated, restarts the population once (not
-twice) when the reference points change, and does not restart it at the end of every round. On this
-point the paper is ambiguous: Section 3 says that the underlying algorithm has to start again when a
-round ends, as jMetalSP does, but Algorithm 1 only restarts the population when the reference points or
-the problem change, which is what this version follows. The FDA2 of jMetalSP, presumably the one of the
+iterations instead of while the population is being evaluated, and restarts the population once (not
+twice) when the reference points change. As jMetalSP does, it also restarts the population when a round
+ends, with the strategy for the changes of the problem: Section 3 of the paper says that the underlying
+algorithm has to start again, although Algorithm 1 does not show that restart.
+``indm2.restartAtTheEndOfEachRound(false)`` disables it. If a run is stopped in the middle of a round,
+``result()`` gives the front of that unfinished round; the observers have the fronts of the finished
+ones. The FDA2 of jMetalSP, presumably the one of the
 experiments of the paper, is ``FDA2Mod``; Eq. (5) of the paper describes the original FDA2, with 0.75
 instead of 0.7 in ``H(t)``.

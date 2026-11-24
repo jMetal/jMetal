@@ -23,17 +23,17 @@ only includes the latest entries.
 
   - New ``DynamicAlgorithm`` (package ``org.uma.jmetal.algorithm.dynamic``), which runs a metaheuristic
     one iteration at a time on a dynamic problem: it applies the changes of the problem between
-    iterations, restarts the search only when the problem changes, publishes the front at the end of
-    each round if it differs from the last one published, and ends with a ``DynamicStoppingCondition``
-    (iterations, evaluations including the re-evaluations, rounds, changes of the problem or computing
-    time) or with ``requestStop()``. Stepwise versions of NSGA-II, R-NSGA-II, WASF-GA and SMPSO/RP,
-    and ``PeriodicProblemUpdater``, a clock that updates the problem.
+    iterations, restarts the search when the problem changes (and, optionally, after each round of
+    iterations: ``restartAtTheEndOfEachRound``), publishes the front at the end of each round if it
+    differs from the last one published, and ends with a ``DynamicStoppingCondition`` (iterations,
+    evaluations including the re-evaluations, rounds, changes of the problem or computing time) or with
+    ``requestStop()``. Stepwise versions of NSGA-II, R-NSGA-II, WASF-GA and SMPSO/RP, and
+    ``PeriodicProblemUpdater``, a clock that updates the problem.
   - New InDM2 (Nebro et al., Swarm and Evolutionary Computation, 2018), ported from jMetalSP without
     streaming frameworks, with WASF-GA, R-NSGA-II or SMPSO/RP: the reference points of the decision
     maker can change during the run from any thread (``KeyboardReferencePointReader`` reads them from
-    the console). Unlike the version of jMetalSP, it can be stopped, restarts the population once when
-    the reference points change, and does not restart it at the end of every round (Algorithm 1 of the
-    paper does not include that restart, although its Section 3 says that the algorithm starts again).
+    the console). Unlike the version of jMetalSP, it can be stopped and restarts the population once when
+    the reference points change. As in jMetalSP, it also restarts it after each round.
   - ``DynamicNSGAII`` **has changed its constructor and its behavior.** It ran forever, advanced the
     time of the problem once per round of evaluations, restarted the population at the end of every
     round whether the problem had changed or not, and compared each front with a list that the restart
