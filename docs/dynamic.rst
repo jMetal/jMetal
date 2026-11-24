@@ -44,9 +44,9 @@ metaheuristic that can be run one iteration at a time, on a dynamic problem:
         significantly different from the last one published
     update the time of the problem
     react to other external events (e.g. new reference points in InDM2)
-    if the problem has changed: restart the search
-    if a round has finished, the search has not been restarted and the restart of each round is
-        set: restart the search at the beginning of the next iteration, if there is one
+    if the problem has changed, or a round has finished and the restart of each round is set, and
+        the external events have not restarted the search: restart it at the beginning of the next
+        iteration, if there is one
 
 * **Restarts.** By default, the search is restarted only when the problem changes: a ``RestartStrategy`` removes
   part of the population and creates new solutions (``RemoveNRandomSolutions``,
@@ -73,7 +73,8 @@ metaheuristic that can be run one iteration at a time, on a dynamic problem:
   ``afterEvaluations``, ``afterRounds``, ``afterProblemChanges``, ``afterComputingTime``, combined with
   ``or``; ``never()`` by default), or when ``requestStop()`` is called from any thread (a button of a
   user interface, an endpoint of a web application). The algorithm ends the current iteration, and
-  ``result()`` gives the current front.
+  ``result()`` gives the current front. If the problem changes in the last iteration, the search is not
+  restarted, so that front is the one found before the change.
 * **Counting evaluations.** ``afterEvaluations`` counts all the evaluations, including the
   re-evaluations of the population after each change, so frequent changes leave less budget for the
   search. ``afterIterations`` counts generations, as the CEC 2018 protocol, whose budget of
