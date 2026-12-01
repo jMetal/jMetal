@@ -4,6 +4,14 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
+* [12/01/2026] Fixed ``RE41`` (car side impact) so that its seven variables are continuous, as in the
+  reference implementation of the RE suite (https://github.com/ryojitanabe/reproblems). ``RE41``
+  rounded them to the nearest integer, so each one could only take two or three values, the
+  problem became discrete and its reference front, computed with continuous variables, could not
+  be reached: NSGA-II, NSGA-III, MOEA/D, SMS-EMOA and RVEA all ended in the same front of 15 points
+  (IGD+ 0.249 with any seed). With the fix, NSGA-II obtains an IGD+ of about 0.07 with 40000
+  evaluations. The results of ``RE41`` are not comparable with those of earlier versions.
+
 * [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
 
   - The results of FDA1, FDA2 and FDA3 with their default settings are not comparable with those of
