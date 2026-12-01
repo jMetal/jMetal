@@ -9,6 +9,9 @@ import org.uma.jmetal.solution.doublesolution.DoubleSolution;
  * real-world multi-objective optimization problem suite, Applied Soft Computing, Vol. 89, pp.
  * 106078 (2020). DOI: https://doi.org/10.1016/j.asoc.2020.106078
  *
+ * <p>The seven variables are continuous, as in the reference implementation of the suite
+ * (https://github.com/ryojitanabe/reproblems), with which its reference front was computed.
+ *
  * @author Antonio J. Nebro
  */
 public class RE41 extends AbstractDoubleProblem {
@@ -30,13 +33,13 @@ public class RE41 extends AbstractDoubleProblem {
   /** Evaluate() method */
   @Override
   public DoubleSolution evaluate(DoubleSolution solution) {
-    double x1 = Math.rint(solution.variables().get(0));
-    double x2 = Math.rint(solution.variables().get(1));
-    double x3 = Math.rint(solution.variables().get(2));
-    double x4 = Math.rint(solution.variables().get(3));
-    double x5 = Math.rint(solution.variables().get(4));
-    double x6 = Math.rint(solution.variables().get(5));
-    double x7 = Math.rint(solution.variables().get(6));
+    double x1 = solution.variables().get(0);
+    double x2 = solution.variables().get(1);
+    double x3 = solution.variables().get(2);
+    double x4 = solution.variables().get(3);
+    double x5 = solution.variables().get(4);
+    double x6 = solution.variables().get(5);
+    double x7 = solution.variables().get(6);
 
     solution.objectives()[0] =
         1.98 + 4.9 * x1 + 6.67 * x2 + 6.98 * x3 + 4.01 * x4 + 1.78 * x5 + 0.00001 * x6 + 2.73 * x7;
