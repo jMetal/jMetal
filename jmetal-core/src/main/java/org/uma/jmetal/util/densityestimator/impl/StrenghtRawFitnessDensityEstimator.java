@@ -64,9 +64,9 @@ public class StrenghtRawFitnessDensityEstimator<S extends Solution<?>>
       }
     }
 
-    // Add the distance to the k-th individual. In the reference paper of SPEA2,
-    // k = sqrt(population.size()), but a value of k = 1 is recommended. See
-    // http://www.tik.ee.ethz.ch/pisa/selectors/spea2/spea2_documentation.txt
+    // Add the distance to the k-th individual. The reference paper of SPEA2 uses k = sqrt(M); the
+    // PISA implementation fixes k = 1 for efficiency reasons. See
+    // https://sop.tik.ee.ethz.ch/pisa/selectors/spea2/spea2_documentation.txt
     for (int i = 0; i < distance.length; i++) {
       Arrays.sort(distance[i]);
       kDistance = 1.0 / (distance[i][k] + 2.0);

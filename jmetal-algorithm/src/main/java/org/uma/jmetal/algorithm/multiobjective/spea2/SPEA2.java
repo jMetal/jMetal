@@ -20,7 +20,7 @@ public class SPEA2<S extends Solution<?>> extends AbstractGeneticAlgorithm<S, Li
   protected final SolutionListEvaluator<S> evaluator;
   protected int iterations;
   protected List<S> archive;
-  protected final StrenghtRawFitnessDensityEstimator<S> densityEstimator = new StrenghtRawFitnessDensityEstimator<S>(1);
+  protected final StrenghtRawFitnessDensityEstimator<S> densityEstimator;
   protected final EnvironmentalSelection<S> environmentalSelection;
   protected final int k ;
 
@@ -36,6 +36,7 @@ public class SPEA2<S extends Solution<?>> extends AbstractGeneticAlgorithm<S, Li
     this.crossoverOperator = crossoverOperator;
     this.mutationOperator = mutationOperator;
     this.selectionOperator = selectionOperator;
+    this.densityEstimator = new StrenghtRawFitnessDensityEstimator<>(k);
     this.environmentalSelection = new EnvironmentalSelection<S>(populationSize, k);
 
     this.archive = new ArrayList<>(populationSize);

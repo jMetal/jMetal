@@ -17,7 +17,7 @@ import org.uma.jmetal.util.solutionattribute.impl.LocationAttribute;
 public class EnvironmentalSelection<S extends Solution<?>> implements SelectionOperator<List<S>,List<S>> {
 
   private int solutionsToSelect ;
-  private StrenghtRawFitnessDensityEstimator<S> densityEstimator = new StrenghtRawFitnessDensityEstimator<>(1) ;
+  private final StrenghtRawFitnessDensityEstimator<S> densityEstimator ;
 
   public EnvironmentalSelection(int solutionsToSelect) {
     this(solutionsToSelect, 1) ;
@@ -25,6 +25,7 @@ public class EnvironmentalSelection<S extends Solution<?>> implements SelectionO
 
   public EnvironmentalSelection(int solutionsToSelect, int k) {
     this.solutionsToSelect = solutionsToSelect ;
+    this.densityEstimator = new StrenghtRawFitnessDensityEstimator<>(k) ;
   }
 
   @Override
