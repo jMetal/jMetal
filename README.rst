@@ -92,10 +92,11 @@ Install dependencies and run::
 Changelog
 ---------
 
-* [11/24/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
-  FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior, and
-  ``CoverageChangeDetector`` and the field ``keyHit`` of ``TerminationByKeyboard`` are removed. See the
-  changelog section of the documentation for the complete list.
+* [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
+  FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior,
+  ``CoverageChangeDetector`` and the field ``keyHit`` of ``TerminationByKeyboard`` are removed, and
+  ``SPEA2Builder.setK()``, which had no effect, now works. See the changelog section of the
+  documentation for the complete list.
 
 * [11/19/2026] New InDM2, the interactive dynamic algorithm of Nebro et al. (2018), without streaming
   frameworks, on a new ``DynamicAlgorithm`` that can be stopped with a stopping condition or a stop

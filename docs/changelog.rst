@@ -4,7 +4,7 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
-* [11/24/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
+* [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
 
   - The results of FDA1, FDA2 and FDA3 with their default settings are not comparable with those of
     earlier versions: FDA2 implements the original definition (the former one is ``FDA2Mod``), FDA1 has
@@ -14,6 +14,10 @@ only includes the latest entries.
     its observable is given by ``observable()``; its results are not comparable with those of earlier
     versions.
   - ``CoverageChangeDetector`` and the public field ``keyHit`` of ``TerminationByKeyboard`` are removed.
+  - ``SPEA2Builder.setK()`` had no effect, as the fitness was always computed with k = 1
+    (`#532 <https://github.com/jMetal/jMetal/issues/532>`_). The results with other values of k change;
+    those with the default, k = 1, do not. A k lower than 1, or not lower than the population size,
+    is now rejected.
 
   New in this release: InDM2 and the support for dynamic algorithms, the problems DF1-DF14, the
   adaptive stopping criterion ``TerminationByMutualDominationRate``, and the termination conditions
