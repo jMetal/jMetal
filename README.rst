@@ -18,11 +18,11 @@ jMetal project Web site
    :target: https://jmetal.readthedocs.io/?badge=latest
 
 jMetal is a Java-based framework for multi-objective optimization with metaheuristics.
-The last stable version is 8.0.
+The last stable version is 8.0.1.
 The most recent documentation is hosted in https://jmetal.readthedocs.io.
 
 
-jMetal 8.0 is a Maven project structured in the following sub-projects:
+jMetal 8.0.1 is a Maven project structured in the following sub-projects:
 
 +---------------------+------------------------------------+
 | Sub-project         |  Contents                          | 
@@ -91,6 +91,10 @@ Install dependencies and run::
 
 Changelog
 ---------
+
+* [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
+  and are now continuous, as in the reference implementation of the RE suite: the results of this
+  problem are not comparable with those of earlier versions.
 
 * [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
   FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior,

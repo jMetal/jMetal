@@ -4,7 +4,8 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
-* [12/01/2026] Fixed ``RE41`` (car side impact) so that its seven variables are continuous, as in the
+* [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
+  comparable with those of earlier versions: its seven variables are now continuous, as in the
   reference implementation of the RE suite (https://github.com/ryojitanabe/reproblems). ``RE41``
   rounded them to the nearest integer, so each one could only take two or three values, the
   problem became discrete and its reference front, computed with continuous variables, could not
