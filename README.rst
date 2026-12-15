@@ -92,6 +92,11 @@ Install dependencies and run::
 Changelog
 ---------
 
+* [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
+  ``LZ09F1`` has 30 variables by default instead of 10, as in the original paper, so its results are
+  not comparable with those of earlier versions; ``QualityIndicatorSummary.csv`` has the format
+  required by `SAES <https://github.com/jMetal/SAES>`_ (``algorithm,instance,metric,run_id,value,maximize``).
+
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this
   problem are not comparable with those of earlier versions.
@@ -213,26 +218,6 @@ Changelog
 * [10/05/2026] Fixed the multi-objective TSP instances ``KroBC100TSP`` and ``KroBD100TSP``: they read
   ``kroAC100.tsp`` and ``kroAD100.tsp``, files that do not exist, so they could not be created; they
   now read ``kroC100.tsp`` and ``kroD100.tsp``.
-
-* [10/05/2026] jMetal 7.7 is released.
-
-* [10/05/2026] ``JMetalException(String, Exception)`` and ``JMetalException(Exception)`` keep their
-  message and their cause. They used to only log the error, so the exception they created had
-  neither, and whoever caught it got ``null`` instead of what went wrong; they no longer log it.
-
-* [10/02/2026] ``Spread`` and ``GeneralizedSpread`` no longer sort the arrays they receive: the front, and
-  in ``Spread`` the reference front, are sorted in local copies. The reference front is shared by all the
-  calls of an indicator instance, so sorting it in place from several threads at once (e.g., when computing
-  the indicators of independent runs in parallel) corrupted it and made ``Arrays.sort`` fail with
-  "Comparison method violates its general contract!"; the fronts of the callers also keep their order now.
-
-* [09/30/2026] Fixed the decision space of ``MaF08``: the variables were bounded to ``[0, 1]``, which
-  contains only a fifth of the polygon that is its Pareto set, so most of its Pareto front could not be
-  reached; the bounds are now ``[-10000, 10000]``, as in the definition of the MaF test suite (Cheng et al.,
-  2017). The results of ``MaF08`` obtained with earlier versions are not comparable with those of this one.
-
-* [09/30/2026] ``DifferentialEvolutionCrossover.getVariantFromString`` recognizes ``RAND_2_EXP``,
-  which was in the ``DE_VARIANT`` enum but raised an exception when given by name.
 
 The complete list of changes is available in the `changelog section of the documentation
 <https://jmetal.readthedocs.io/en/latest/changelog.html>`_.
