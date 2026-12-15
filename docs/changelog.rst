@@ -4,6 +4,16 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
+* [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
+
+  - ``LZ09F1`` has 30 variables by default instead of 10, as in Li and Zhang (IEEE TEVC 13(2), 2009);
+    its results with the default constructor are not comparable with those of earlier versions.
+  - ``QualityIndicatorSummary.csv``, written by ``ComputeQualityIndicators``, now has the tidy format
+    required by SAES (https://github.com/jMetal/SAES): the header is
+    ``algorithm,instance,metric,run_id,value,maximize`` instead of
+    ``Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue``, and the new column ``maximize``
+    is ``True`` for the indicators that are better when higher (e.g., HV) and ``False`` otherwise.
+
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
   reference implementation of the RE suite (https://github.com/ryojitanabe/reproblems). ``RE41``
