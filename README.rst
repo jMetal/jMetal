@@ -51,7 +51,7 @@ jMetal 8.0.1 is a Maven project structured in the following sub-projects:
 Related projects
 ----------------
 * `jMetalPy <https://github.com/jMetal/jmetalpy>`_: jMetal in Python
-* `SAES <https://github.com/jMetal/SAES>`_: Python library to analyse and compare the performance of multi-objective algorithms
+* `SAES <https://github.com/jMetal/SAES>`_: Python library to analyze and compare the performance of multi-objective algorithms
 * `Evolver <https://github.com/jMetal/Evolver>`_: Java framework for the automated meta-optimization of multi-objective metaheuristics, which formulates their automatic configuration and design as a multi-objective optimization problem
 * `Evolver-Studio <https://github.com/jMetal/Evolver-Studio>`_: graphical interface for Evolver (Python/Streamlit application)
 
