@@ -92,6 +92,12 @@ Install dependencies and run::
 Changelog
 ---------
 
+* [12/16/2026] PREA (promising-region based EMO algorithm, Yuan et al., IEEE TEVC 25(1), 2021), a
+  many-objective algorithm that does not use reference points, in the component-based package
+  (``PREABuilder``). ``PREAReplicationStudy``, in the examples, runs it against RVEA and NSGA-III with
+  the protocol of the paper, and its hypervolume results on the three-objective instances agree with
+  the published ones on most of them.
+
 * [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
   ``LZ09F1`` has 30 variables by default instead of 10, as in the original paper, so its results are
   not comparable with those of earlier versions; ``QualityIndicatorSummary.csv`` has the format

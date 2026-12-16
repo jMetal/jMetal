@@ -4,6 +4,32 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
+* [12/16/2026] PREA (promising-region based EMO algorithm), after Yuan, Liu, Gu, Zhang and He (IEEE
+  TEVC 25(1), 2021), in the component-based package: ``PREABuilder`` with ``PREAReplacement``,
+  ``PREASelection`` and ``PREAVariation``. It ranks the solutions with a ratio-based binary indicator,
+  keeps those inside the promising region delimited by the best ones, and removes the most crowded
+  ones with a distance parallel to the hyperplane of the normalized front, so it needs no reference
+  points or vectors.
+
+  - The replacement follows the reference implementation in PlatEMO where it differs from the paper:
+    the nondominated solutions are those with fitness greater than or equal to zero, and the promising
+    region is normalized by dividing by its upper bound. Its survivors match those of the original
+    code on the test cases.
+  - ``PREAVariation`` keeps the second child of the crossover, because the SBX of jMetal exchanges
+    the variables that are not crossed between the children; with the first one the offspring
+    resembles the partner instead of the solution that is evolved, and runs lose part of the front
+    of problems such as WFG2.
+  - ``PREAReplicationStudy`` (``org.uma.jmetal.component.examples.multiobjective.prea``) runs PREA,
+    RVEA and NSGA-III on the three-objective problems of the paper with its settings (20 runs, N = 105,
+    or N = 100 with weight vectors generated with the Riesz s-Energy method) and shows the median
+    hypervolume next to the published one. PREA reproduces the published medians of DTLZ1, DTLZ2,
+    WFG2 to WFG6, MaF1, MaF3, MaF6 and MaF7 to within 0.013; WFG1 and MaF4 are not reproduced,
+    but neither are the published values of RVEA and NSGA-III, which suggests that those two problems
+    differ from the ones in PlatEMO. ``PREAReplicationIT`` checks the median of WFG4.
+  - PREA has no mechanism to keep individuals in every region of the front, so in strongly biased
+    problems such as DTLZ4 many runs (12 of 20 with three objectives, also in the reference
+    implementation) lose the range of a decision variable and converge to an edge of the front.
+
 * [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
 
   - ``LZ09F1`` has 30 variables by default instead of 10, as in Li and Zhang (IEEE TEVC 13(2), 2009);
