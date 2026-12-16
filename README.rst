@@ -101,7 +101,10 @@ Changelog
 * [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
   ``LZ09F1`` has 30 variables by default instead of 10, as in the original paper, so its results are
   not comparable with those of earlier versions; ``QualityIndicatorSummary.csv`` has the format
-  required by `SAES <https://github.com/jMetal/SAES>`_ (``algorithm,instance,metric,run_id,value,maximize``).
+  required by `SAES <https://github.com/jMetal/SAES>`_ (``algorithm,instance,metric,run_id,value,maximize``);
+  ``OXDCrossover`` recombines the parents, as the order crossover does, instead of returning them
+  swapped (`#535 <https://github.com/jMetal/jMetal/issues/535>`_), so the results of the algorithms
+  that use it change.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this

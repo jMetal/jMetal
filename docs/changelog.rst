@@ -39,6 +39,14 @@ only includes the latest entries.
     ``algorithm,instance,metric,run_id,value,maximize`` instead of
     ``Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue``, and the new column ``maximize``
     is ``True`` for the indicators that are better when higher (e.g., HV) and ``False`` otherwise.
+  - ``OXDCrossover`` never recombined the parents (`#535 <https://github.com/jMetal/jMetal/issues/535>`_):
+    the offspring were always the parents exchanged, because the genes outside the segment were taken
+    from the parent that had given the segment. The first offspring now takes the segment of the second
+    parent and the rest of the genes from the first one, in the order in which they appear in it, as
+    in the order crossover of Davis (1985), and the second one the other way round. The results of
+    the algorithms that use it, such as those configured with ``CrossoverParameter`` for permutation
+    problems, change. It also copies the parents when they have fewer than two genes, and has a
+    constructor that takes the random generators, as ``PMXCrossover``.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
