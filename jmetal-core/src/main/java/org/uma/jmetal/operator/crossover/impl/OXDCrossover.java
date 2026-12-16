@@ -8,7 +8,9 @@ import org.uma.jmetal.operator.crossover.CrossoverOperator;
 import org.uma.jmetal.solution.permutationsolution.PermutationSolution;
 import org.uma.jmetal.util.errorchecking.Check;
 import org.uma.jmetal.util.errorchecking.JMetalException;
+import org.uma.jmetal.util.pseudorandom.BoundedRandomGenerator;
 import org.uma.jmetal.util.pseudorandom.JMetalRandom;
+import org.uma.jmetal.util.pseudorandom.RandomGenerator;
 
 /**
  * Order-based Crossover with Duplicate Elimination (OXD) operator for permutation-based genetic
@@ -21,12 +23,39 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
  */
 public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integer>> {
   private final double probability;
-  private final JMetalRandom randomNumberGenerator = JMetalRandom.getInstance();
+  private final RandomGenerator<Double> crossoverRandomGenerator;
+  private final BoundedRandomGenerator<Integer> cuttingPointRandomGenerator;
 
-  // Constructor to initialize crossover probability
+  /**
+   * Creates an OXD crossover operator using the default {@link JMetalRandom} generator.
+   *
+   * @param probability probability of applying the crossover (in [0, 1])
+   */
   public OXDCrossover(double probability) {
+    this(
+        probability,
+        () -> JMetalRandom.getInstance().nextDouble(),
+        (a, b) -> JMetalRandom.getInstance().nextInt(a, b));
+  }
+
+  /**
+   * Creates an OXD crossover operator with separate random generators for the crossover decision
+   * and for the cutting points.
+   *
+   * @param probability probability of applying the crossover (in [0, 1])
+   * @param crossoverRandomGenerator generator of uniform values in [0, 1) used to decide whether
+   *     the crossover is applied
+   * @param cuttingPointRandomGenerator bounded generator, with inclusive bounds, used to select the
+   *     two cutting points
+   */
+  public OXDCrossover(
+      double probability,
+      RandomGenerator<Double> crossoverRandomGenerator,
+      BoundedRandomGenerator<Integer> cuttingPointRandomGenerator) {
     Check.probabilityIsValid(probability);
     this.probability = probability;
+    this.crossoverRandomGenerator = crossoverRandomGenerator;
+    this.cuttingPointRandomGenerator = cuttingPointRandomGenerator;
   }
 
   @Override
@@ -53,11 +82,13 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
     offspring.add((PermutationSolution<Integer>) parent1.copy());
     offspring.add((PermutationSolution<Integer>) parent2.copy());
 
-    // Perform crossover if within probability
-    if (randomNumberGenerator.nextDouble() < probability) {
+    // Perform crossover if within probability; permutations with fewer than two genes cannot be
+    // recombined
+    if (permutationLength >= 2 && crossoverRandomGenerator.getRandomValue() < probability) {
       // Select two cutting points
-      int cuttingPoint1 = randomNumberGenerator.nextInt(0, permutationLength - 2);
-      int cuttingPoint2 = randomNumberGenerator.nextInt(cuttingPoint1 + 1, permutationLength - 1);
+      int cuttingPoint1 = cuttingPointRandomGenerator.getRandomValue(0, permutationLength - 2);
+      int cuttingPoint2 =
+          cuttingPointRandomGenerator.getRandomValue(cuttingPoint1 + 1, permutationLength - 1);
 
       // Swap segments between the two parents to create the initial offspring
       for (int i = cuttingPoint1; i <= cuttingPoint2; i++) {
@@ -66,18 +97,19 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
       }
 
       // Repair offspring to ensure valid permutations are produced
-      repairOffspring(offspring.get(0), parent1, parent2, cuttingPoint1, cuttingPoint2);
-      repairOffspring(offspring.get(1), parent2, parent1, cuttingPoint1, cuttingPoint2);
+      repairOffspring(offspring.get(0), parent1, cuttingPoint1, cuttingPoint2);
+      repairOffspring(offspring.get(1), parent2, cuttingPoint1, cuttingPoint2);
     }
 
     return offspring;
   }
 
-  // Repair offspring to ensure that it contains a valid permutation without duplicates
+  // Repair offspring to ensure that it contains a valid permutation without duplicates: the genes
+  // outside the segment are those of the parent that did not give the segment, in the order in
+  // which they appear in it starting after the second cutting point
   private void repairOffspring(
       PermutationSolution<Integer> offspring,
       PermutationSolution<Integer> parent,
-      PermutationSolution<Integer> otherParent,
       int cuttingPoint1,
       int cuttingPoint2) {
     int permutationLength = offspring.variables().size();
@@ -90,11 +122,11 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
     // Start from the position after cuttingPoint2 and continue wrapping around until cuttingPoint1
     // is reached
     int currentIndex = (cuttingPoint2 + 1) % permutationLength;
-    int otherParentIndex = (cuttingPoint2 + 1) % permutationLength;
+    int parentIndex = (cuttingPoint2 + 1) % permutationLength;
 
-    // Fill in the remaining elements from the other parent, skipping duplicates
+    // Fill in the remaining elements from the parent, skipping duplicates
     while (currentIndex != cuttingPoint1) {
-      int gene = otherParent.variables().get(otherParentIndex);
+      int gene = parent.variables().get(parentIndex);
 
       // Only add the gene if it's not already in the offspring segment
       if (!genesInSegment.contains(gene)) {
@@ -102,8 +134,8 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
         currentIndex = (currentIndex + 1) % permutationLength;
       }
 
-      // Move to the next element in the other parent, wrapping around if necessary
-      otherParentIndex = (otherParentIndex + 1) % permutationLength;
+      // Move to the next element in the parent, wrapping around if necessary
+      parentIndex = (parentIndex + 1) % permutationLength;
     }
   }
 
