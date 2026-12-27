@@ -57,13 +57,8 @@ public class InsertMutation<T> implements MutationOperator<PermutationSolution<T
       // Remove the value from its original position
       solution.variables().remove(pos1);
 
-      // Adjust pos2 if necessary and insert the value at the new position
-      if (pos1 < pos2) {
-        // Since we've removed an element before pos2, we need to adjust pos2
-        solution.variables().add(pos2 - 1, valueToInsert);
-      } else {
-        solution.variables().add(pos2, valueToInsert);
-      }
+      // Insert the value so that its new position is pos2, which differs from pos1
+      solution.variables().add(pos2, valueToInsert);
     }
   }
 }
