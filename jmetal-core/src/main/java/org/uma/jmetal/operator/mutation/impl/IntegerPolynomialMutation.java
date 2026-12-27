@@ -135,7 +135,7 @@ public class IntegerPolynomialMutation implements MutationOperator<IntegerSoluti
           y = y + deltaq * (yu - yl);
           y = solutionRepair.repairSolutionVariableValue(y, yl, yu);
         }
-        solution.variables().set(i, (int) y);
+        solution.variables().set(i, (int) Math.round(y));
       }
     }
   }
