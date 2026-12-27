@@ -186,7 +186,7 @@ public class GenerateLatexTablesWithStatistics implements ExperimentComponent {
     os.write("\\documentclass{article}" + "\n");
     os.write("\\title{" + experiment.getExperimentName() + "}" + "\n");
     os.write("\\usepackage{colortbl}" + "\n");
-    os.write("\\usepackage[table*]{xcolor}" + "\n");
+    os.write("\\usepackage[table]{xcolor}" + "\n");
     os.write("\\xdefinecolor{gray95}{gray}{0.65}" + "\n");
     os.write("\\xdefinecolor{gray25}{gray}{0.8}" + "\n");
     os.write("\\author{A.J. Nebro}" + "\n");
