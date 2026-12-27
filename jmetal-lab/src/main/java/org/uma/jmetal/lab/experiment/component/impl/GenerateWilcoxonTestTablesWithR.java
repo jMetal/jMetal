@@ -141,6 +141,8 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
   private void printLines(QualityIndicator indicator, String rFileName, String latexFileName) throws IOException {
     try(FileWriter os = new FileWriter(rFileName, true)){
 
+    // The one-sided test tells which algorithm is better when the difference is significant. The
+    // medians do not: they can be equal, or even point in the opposite direction
     String output ;
     if (indicator.isTheLowerTheIndicatorValueTheBetter()) {
       output = "printTableLine <- function(indicator, algorithm1, algorithm2, i, j, problem) { " + "\n" +
@@ -157,7 +159,7 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
           "  }" + "\n" +
           "  else if (i < j) {" + "\n" +
           "    if (is.finite(wilcox.test(data1, data2)$p.value) & wilcox.test(data1, data2)$p.value <= 0.05) {" + "\n" +
-          "      if (median(data1) <= median(data2)) {" + "\n" +
+          "      if (wilcox.test(data1, data2, alternative=\"less\")$p.value < 0.5) {" + "\n" +
           "        write(\"$\\\\blacktriangle$\", \"" + latexFileName + APPEND_STRING +
           END_JUMP_STRING +
           "      else {" + "\n" +
@@ -188,7 +190,7 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
           "  }" + "\n" +
           "  else if (i < j) {" + "\n" +
           "    if (is.finite(wilcox.test(data1, data2)$p.value) & wilcox.test(data1, data2)$p.value <= 0.05) {" + "\n" +
-          "      if (median(data1) >= median(data2)) {" + "\n" +
+          "      if (wilcox.test(data1, data2, alternative=\"greater\")$p.value < 0.5) {" + "\n" +
           "        write(\"$\\\\blacktriangle$\", \"" + latexFileName + APPEND_STRING +
           END_JUMP_STRING +
           "      else {" + "\n" +
