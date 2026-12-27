@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -16,6 +17,7 @@ import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import org.uma.jmetal.lab.experiment.Experiment;
 import org.uma.jmetal.lab.experiment.component.ExperimentComponent;
+import org.uma.jmetal.lab.experiment.util.LatexText;
 import org.uma.jmetal.qualityindicator.QualityIndicator;
 import org.uma.jmetal.solution.Solution;
 import org.uma.jmetal.util.errorchecking.JMetalException;
@@ -228,7 +230,7 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
     }
     
     try(DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(outputFile))) {
-      dataOutputStream.writeBytes(fileContents);
+      dataOutputStream.write(fileContents.getBytes(StandardCharsets.UTF_8));
     } catch (IOException e) {
       throw new JMetalException("Error writing data ", e) ;
     }
@@ -251,7 +253,7 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
   private String printTableLines(String fileContents, double[] averageRanking) {
     String output = fileContents ;
     for (int i = 0; i< experiment.getAlgorithmList().size(); i++) {
-      output += "\n" + experiment.getAlgorithmList().get(i).getAlgorithmTag()+"&"+averageRanking[i]+"\\\\";
+      output += "\n" + LatexText.escape(experiment.getAlgorithmList().get(i).getAlgorithmTag())+"&"+averageRanking[i]+"\\\\";
     }
 
     return output ;
