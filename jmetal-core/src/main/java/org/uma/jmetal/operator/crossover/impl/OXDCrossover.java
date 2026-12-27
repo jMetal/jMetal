@@ -54,7 +54,7 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
     offspring.add((PermutationSolution<Integer>) parent2.copy());
 
     // Perform crossover if within probability
-    if (randomNumberGenerator.nextDouble() < probability) {
+    if (permutationLength >= 2 && randomNumberGenerator.nextDouble() < probability) {
       // Select two cutting points
       int cuttingPoint1 = randomNumberGenerator.nextInt(0, permutationLength - 2);
       int cuttingPoint2 = randomNumberGenerator.nextInt(cuttingPoint1 + 1, permutationLength - 1);
@@ -66,8 +66,8 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
       }
 
       // Repair offspring to ensure valid permutations are produced
-      repairOffspring(offspring.get(0), parent1, parent2, cuttingPoint1, cuttingPoint2);
-      repairOffspring(offspring.get(1), parent2, parent1, cuttingPoint1, cuttingPoint2);
+      repairOffspring(offspring.get(0), parent1, cuttingPoint1, cuttingPoint2);
+      repairOffspring(offspring.get(1), parent2, cuttingPoint1, cuttingPoint2);
     }
 
     return offspring;
@@ -77,7 +77,6 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
   private void repairOffspring(
       PermutationSolution<Integer> offspring,
       PermutationSolution<Integer> parent,
-      PermutationSolution<Integer> otherParent,
       int cuttingPoint1,
       int cuttingPoint2) {
     int permutationLength = offspring.variables().size();
@@ -90,11 +89,11 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
     // Start from the position after cuttingPoint2 and continue wrapping around until cuttingPoint1
     // is reached
     int currentIndex = (cuttingPoint2 + 1) % permutationLength;
-    int otherParentIndex = (cuttingPoint2 + 1) % permutationLength;
+    int parentIndex = (cuttingPoint2 + 1) % permutationLength;
 
-    // Fill in the remaining elements from the other parent, skipping duplicates
+    // Fill in the remaining elements from the parent, skipping duplicates
     while (currentIndex != cuttingPoint1) {
-      int gene = otherParent.variables().get(otherParentIndex);
+      int gene = parent.variables().get(parentIndex);
 
       // Only add the gene if it's not already in the offspring segment
       if (!genesInSegment.contains(gene)) {
@@ -102,8 +101,8 @@ public class OXDCrossover implements CrossoverOperator<PermutationSolution<Integ
         currentIndex = (currentIndex + 1) % permutationLength;
       }
 
-      // Move to the next element in the other parent, wrapping around if necessary
-      otherParentIndex = (otherParentIndex + 1) % permutationLength;
+      // Move to the next element in the parent, wrapping around if necessary
+      parentIndex = (parentIndex + 1) % permutationLength;
     }
   }
 
