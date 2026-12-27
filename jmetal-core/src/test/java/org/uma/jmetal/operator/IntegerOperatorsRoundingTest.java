@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.uma.jmetal.operator.crossover.impl.IntegerSBXCrossover;
 import org.uma.jmetal.operator.mutation.impl.IntegerPolynomialMutation;
 import org.uma.jmetal.solution.doublesolution.repairsolution.impl.RepairDoubleSolutionWithBoundValue;
@@ -46,6 +47,68 @@ class IntegerOperatorsRoundingTest {
         // Assert
         assertThat(mirrored).as("random value %s", randomValue).isEqualTo(lower + upper - mutated);
       }
+    }
+
+    @ParameterizedTest(name = "bounds [{0}, {1}]")
+    @DisplayName(
+        "given any value of the range, when mutating, then it changes and stays within the bounds")
+    @CsvSource({"0, 1", "0, 2", "0, 4", "0, 100", "-3, -1", "-1, 1"})
+    void givenAnyValueOfTheRange_whenMutating_thenItChangesAndStaysWithinTheBounds(
+        int lower, int upper) {
+      for (int value = lower; value <= upper; value++) {
+        for (int i = 0; i < NUMBER_OF_RANDOM_VALUES; i++) {
+          // Arrange
+          double randomValue = (i + 0.5) / NUMBER_OF_RANDOM_VALUES;
+
+          // Act
+          int mutated = mutate(lower, upper, value, randomValue);
+
+          // Assert
+          assertThat(mutated)
+              .as("value %s, random value %s", value, randomValue)
+              .isNotEqualTo(value)
+              .isBetween(lower, upper);
+        }
+      }
+    }
+
+    @ParameterizedTest(name = "bounds [{0}, {1}], value {2}")
+    @DisplayName(
+        "given the middle of the range, when mutating, then half of the results are lower and half"
+            + " are higher")
+    @CsvSource({"0, 2, 1", "0, 4, 2", "0, 100, 50", "-3, -1, -2"})
+    void givenTheMiddleOfTheRange_whenMutating_thenHalfOfTheResultsAreLowerAndHalfAreHigher(
+        int lower, int upper, int value) {
+      // Act
+      int numberOfLowerValues = 0;
+      int numberOfHigherValues = 0;
+      for (int i = 0; i < NUMBER_OF_RANDOM_VALUES; i++) {
+        int mutated = mutate(lower, upper, value, (i + 0.5) / NUMBER_OF_RANDOM_VALUES);
+        numberOfLowerValues += mutated < value ? 1 : 0;
+        numberOfHigherValues += mutated > value ? 1 : 0;
+      }
+
+      // Assert
+      assertThat(numberOfLowerValues).isEqualTo(NUMBER_OF_RANDOM_VALUES / 2);
+      assertThat(numberOfHigherValues).isEqualTo(NUMBER_OF_RANDOM_VALUES / 2);
+    }
+
+    @ParameterizedTest(name = "bounds [{0}, {1}]")
+    @DisplayName(
+        "given a value at a bound, when the step goes out of the range, then the value moves by 1"
+            + " into the range")
+    @CsvSource({"0, 1", "0, 2", "0, 100", "-3, -1"})
+    void givenAValueAtABound_whenTheStepGoesOutOfTheRange_thenTheValueMovesByOneIntoTheRange(
+        int lower, int upper) {
+      assertThat(mutate(lower, upper, lower, 0.25)).isEqualTo(lower + 1);
+      assertThat(mutate(lower, upper, upper, 0.75)).isEqualTo(upper - 1);
+    }
+
+    @ParameterizedTest(name = "random value {0}")
+    @DisplayName("given equal bounds, when mutating, then the value does not change")
+    @ValueSource(doubles = {0.0, 0.25, 0.75, 0.999})
+    void givenEqualBounds_whenMutating_thenTheValueDoesNotChange(double randomValue) {
+      assertThat(mutate(3, 3, 3, randomValue)).isEqualTo(3);
     }
   }
 
