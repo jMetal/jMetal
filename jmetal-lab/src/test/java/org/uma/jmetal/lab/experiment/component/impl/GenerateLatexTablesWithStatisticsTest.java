@@ -261,5 +261,21 @@ class GenerateLatexTablesWithStatisticsTest {
       assertTrue(cells.get(2).contains("1.00e+00"));
       assertFalse(cells.get(0).contains(BEST));
     }
+
+    @Test
+    @DisplayName("given the header, then xcolor is loaded with an option that it has")
+    void givenTheHeader_whenGenerating_thenXcolorIsLoadedWithAnOptionThatItHas() throws Exception {
+      // Arrange
+      for (String algorithm : List.of("A", "B", "C")) {
+        writeValues(algorithm, "HV", 0.5, 0.5, 0.5);
+      }
+
+      // Act
+      new GenerateLatexTablesWithStatistics(experiment(new PISAHypervolume())).run();
+
+      // Assert: xcolor 3.00 and later stop with an error if an option does not exist
+      Path file = directory.resolve(EXPERIMENT).resolve("latex").resolve(EXPERIMENT + ".tex");
+      assertTrue(Files.readString(file).contains("\\usepackage[table]{xcolor}"));
+    }
   }
 }
