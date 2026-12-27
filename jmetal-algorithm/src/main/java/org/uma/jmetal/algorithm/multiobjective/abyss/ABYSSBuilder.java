@@ -24,6 +24,7 @@ public class ABYSSBuilder implements AlgorithmBuilder<ABYSS> {
   protected LocalSearchOperator<DoubleSolution> improvementOperator;
 
   private MutationOperator<DoubleSolution> mutationOperator;
+  private boolean defaultImprovementOperator = true;
   private int numberOfSubranges;
   private int populationSize;
   private int refSet1Size;
@@ -45,17 +46,19 @@ public class ABYSSBuilder implements AlgorithmBuilder<ABYSS> {
     this.crossoverOperator = new SBXCrossover(crossoverProbability, distributionIndex);
     double mutationProbability = 1.0 / problem.numberOfVariables();
     this.mutationOperator = new PolynomialMutation(mutationProbability, distributionIndex);
-    int improvementRounds = 1;
     this.archive = (CrowdingDistanceArchive<DoubleSolution>) archive;
+    this.improvementOperator = createLocalSearch();
+  }
 
+  /** The default improvement operator, a local search that uses the mutation operator */
+  private LocalSearchOperator<DoubleSolution> createLocalSearch() {
+    int improvementRounds = 1;
     Comparator<DoubleSolution> comparator =
         new MultiComparator<>(
             Arrays.asList(
                 new OverallConstraintViolationDegreeComparator<>(), new DominanceWithConstraintsComparator<>()));
 
-    this.improvementOperator =
-        new BasicLocalSearch<>(
-            improvementRounds, mutationOperator, comparator, problem);
+    return new BasicLocalSearch<>(improvementRounds, mutationOperator, comparator, problem);
   }
 
   public CrossoverOperator<DoubleSolution> getCrossoverOperator() {
@@ -74,6 +77,7 @@ public class ABYSSBuilder implements AlgorithmBuilder<ABYSS> {
   public ABYSSBuilder setImprovementOperator(
       LocalSearchOperator<DoubleSolution> improvementOperator) {
     this.improvementOperator = improvementOperator;
+    this.defaultImprovementOperator = false;
     return this;
   }
 
@@ -81,8 +85,15 @@ public class ABYSSBuilder implements AlgorithmBuilder<ABYSS> {
     return mutationOperator;
   }
 
+  /**
+   * Sets the mutation of the default improvement operator. It has no effect if another improvement
+   * operator is set with {@link #setImprovementOperator}.
+   */
   public ABYSSBuilder setMutationOperator(MutationOperator<DoubleSolution> mutationOperator) {
     this.mutationOperator = mutationOperator;
+    if (defaultImprovementOperator) {
+      this.improvementOperator = createLocalSearch();
+    }
     return this;
   }
 
