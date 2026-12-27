@@ -32,7 +32,7 @@ import org.uma.jmetal.util.errorchecking.Check;
  * of 1, an observation noise of 0.05, which is also the initial covariance, and no process noise.
  * Without process noise the estimate is the mean of the initial estimate and all the MDR values so
  * far, so the criterion stops when the average improvement since the beginning of the run is low.
- * They used a threshold of 0.12, because with the 0.0001 of the original paper the search did not
+ * They used a threshold of 0.12, because with the default value, 0.0001, the search did not
  * stop within 100,000 evaluations; the threshold has to be tuned for each algorithm and problem. A
  * positive process noise gives more weight to the recent MDR values.
  *

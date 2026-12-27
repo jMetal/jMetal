@@ -18,11 +18,11 @@ jMetal project Web site
    :target: https://jmetal.readthedocs.io/?badge=latest
 
 jMetal is a Java-based framework for multi-objective optimization with metaheuristics.
-The last stable version is 7.11.
+The last stable version is 8.0.1.
 The most recent documentation is hosted in https://jmetal.readthedocs.io.
 
 
-jMetal 7.11 is a Maven project structured in the following sub-projects:
+jMetal 8.0.1 is a Maven project structured in the following sub-projects:
 
 +---------------------+------------------------------------+
 | Sub-project         |  Contents                          | 
@@ -51,7 +51,7 @@ jMetal 7.11 is a Maven project structured in the following sub-projects:
 Related projects
 ----------------
 * `jMetalPy <https://github.com/jMetal/jmetalpy>`_: jMetal in Python
-* `SAES <https://github.com/jMetal/SAES>`_: Python library to analyse and compare the performance of multi-objective algorithms
+* `SAES <https://github.com/jMetal/SAES>`_: Python library to analyze and compare the performance of multi-objective algorithms
 * `Evolver <https://github.com/jMetal/Evolver>`_: Java framework for the automated meta-optimization of multi-objective metaheuristics, which formulates their automatic configuration and design as a multi-objective optimization problem
 * `Evolver-Studio <https://github.com/jMetal/Evolver-Studio>`_: graphical interface for Evolver (Python/Streamlit application)
 
@@ -92,11 +92,42 @@ Install dependencies and run::
 Changelog
 ---------
 
-* [11/14/2026] CF9-CF16 store their constraints in the sign convention of jMetal, one value per
+* [12/27/2026] CF9-CF16 store their constraints in the sign convention of jMetal, one value per
   constrained angle as the paper defines them, and no longer precompute their violation. Their
   feasible regions and violation degrees do not change, but their numbers of constraints and of
   violated constraints do, so results obtained on them in earlier versions with techniques that use
   those numbers or the value of each constraint are not comparable.
+
+* [12/16/2026] PREA (promising-region based EMO algorithm, Yuan et al., IEEE TEVC 25(1), 2021), a
+  many-objective algorithm that does not use reference points, in the component-based package
+  (``PREABuilder``). ``PREAReplicationStudy``, in the examples, runs it against RVEA and NSGA-III with
+  the protocol of the paper, and its hypervolume results on the three-objective instances agree with
+  the published ones on most of them.
+
+* [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
+  ``LZ09F1`` has 30 variables by default instead of 10, as in the original paper, so its results are
+  not comparable with those of earlier versions; ``QualityIndicatorSummary.csv`` has the format
+  required by `SAES <https://github.com/jMetal/SAES>`_ (``algorithm,instance,metric,run_id,value,maximize``).
+
+* [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
+  and are now continuous, as in the reference implementation of the RE suite: the results of this
+  problem are not comparable with those of earlier versions.
+
+* [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results: FDA1, FDA2 and
+  FDA3 have changed, ``DynamicNSGAII`` has another constructor and behavior,
+  ``CoverageChangeDetector`` and the field ``keyHit`` of ``TerminationByKeyboard`` are removed, and
+  ``SPEA2Builder.setK()``, which had no effect, now works. See the changelog section of the
+  documentation for the complete list.
+
+* [11/19/2026] New InDM2, the interactive dynamic algorithm of Nebro et al. (2018), without streaming
+  frameworks, on a new ``DynamicAlgorithm`` that can be stopped with a stopping condition or a stop
+  request and restarts the search when the problem changes. ``DynamicNSGAII`` **is rewritten on
+  it**: it no longer runs forever, and ends after 30 changes of the problem by default.
+
+* [11/19/2026] New dynamic problems DF1-DF14 (CEC 2018). **FDA2 now follows the original
+  definition of Farina, Deb and Amato**; the former one, FDA2mod of Mehnen et al., is ``FDA2Mod``.
+  FDA1, FDA3, FDA4 and FDA5 have the default settings of the paper. See the changelog section of the
+  documentation.
 
 * [11/11/2026] New adaptive stopping criterion ``TerminationByMutualDominationRate`` (MGBM), which
   stops when the population no longer improves, as a stopping condition or as a warning of stagnation.
@@ -199,26 +230,6 @@ Changelog
 * [10/05/2026] Fixed the multi-objective TSP instances ``KroBC100TSP`` and ``KroBD100TSP``: they read
   ``kroAC100.tsp`` and ``kroAD100.tsp``, files that do not exist, so they could not be created; they
   now read ``kroC100.tsp`` and ``kroD100.tsp``.
-
-* [10/05/2026] jMetal 7.7 is released.
-
-* [10/05/2026] ``JMetalException(String, Exception)`` and ``JMetalException(Exception)`` keep their
-  message and their cause. They used to only log the error, so the exception they created had
-  neither, and whoever caught it got ``null`` instead of what went wrong; they no longer log it.
-
-* [10/02/2026] ``Spread`` and ``GeneralizedSpread`` no longer sort the arrays they receive: the front, and
-  in ``Spread`` the reference front, are sorted in local copies. The reference front is shared by all the
-  calls of an indicator instance, so sorting it in place from several threads at once (e.g., when computing
-  the indicators of independent runs in parallel) corrupted it and made ``Arrays.sort`` fail with
-  "Comparison method violates its general contract!"; the fronts of the callers also keep their order now.
-
-* [09/30/2026] Fixed the decision space of ``MaF08``: the variables were bounded to ``[0, 1]``, which
-  contains only a fifth of the polygon that is its Pareto set, so most of its Pareto front could not be
-  reached; the bounds are now ``[-10000, 10000]``, as in the definition of the MaF test suite (Cheng et al.,
-  2017). The results of ``MaF08`` obtained with earlier versions are not comparable with those of this one.
-
-* [09/30/2026] ``DifferentialEvolutionCrossover.getVariantFromString`` recognizes ``RAND_2_EXP``,
-  which was in the ``DE_VARIANT`` enum but raised an exception when given by name.
 
 The complete list of changes is available in the `changelog section of the documentation
 <https://jmetal.readthedocs.io/en/latest/changelog.html>`_.

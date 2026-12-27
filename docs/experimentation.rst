@@ -293,16 +293,16 @@ Consequently, after the computing of the quality indicators, the output director
         ...
       ...
 
-We observe that another result of this step is a CSV file called `QualityIndicatorSummary.csv`, which contains a summary of all the quality indicator values. The header contains these fields: algorithm name, problem name, indicator name (*HV*, *EP*, etc.), execution id (from 0 to the number of independent runs minus 1), and indicator value. The first lines of this file would look like this:
+We observe that another result of this step is a CSV file called `QualityIndicatorSummary.csv`, which contains a summary of all the quality indicator values. The file uses the tidy long format required by SAES (https://github.com/jMetal/SAES). The header contains these fields: algorithm name, problem name (*instance*), indicator name (*metric*: *HV*, *EP*, etc.), execution id (*run_id*, from 0 to the number of independent runs minus 1), indicator value, and *maximize* (*True* if higher values of the indicator are better, *False* otherwise). The first lines of this file would look like this:
 
 .. code-block:: text
 
- Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue
- NSGAII,ZDT1,EP,0,0.015705992620067832
- NSGAII,ZDT1,EP,1,0.012832504015918067
- NSGAII,ZDT1,EP,2,0.01071189935186434
- NSGAII,ZDT1,EP,3,0.011465571289007992
- NSGAII,ZDT1,EP,4,0.010279387564947617
+ algorithm,instance,metric,run_id,value,maximize
+ NSGAII,ZDT1,EP,0,0.015705992620067832,False
+ NSGAII,ZDT1,EP,1,0.012832504015918067,False
+ NSGAII,ZDT1,EP,2,0.01071189935186434,False
+ NSGAII,ZDT1,EP,3,0.011465571289007992,False
+ NSGAII,ZDT1,EP,4,0.010279387564947617,False
  ...
 
 The interesting point of generating the *QualityIndicatorSummary.csv* it that it can be analyzed outside jMetal. For example, you can use Pandas or the analysis features of jMetalPy (https://github.com/jMetal/jMetalPy), the Python version of jMetal.

@@ -4,7 +4,7 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
-* [11/14/2026] CF9-CF16 of the ``cf`` package store their constraints in the sign convention of
+* [12/27/2026] CF9-CF16 of the ``cf`` package store their constraints in the sign convention of
   jMetal and as the paper defines them (Zhou, Xiang and He, IEEE TEVC 25(1), 2021): besides the
   radius constraints, ``1 - (S + h)`` and, with a positive radius, ``S + h - r``, one value per
   constrained angle, ``max(1/4 - theta_i, theta_i - 3/4)`` (C type, CF9-CF12) or
@@ -23,6 +23,122 @@ only includes the latest entries.
   constraints or the value of each constraint, such as ``NumberOfViolatedConstraintsComparator``, the
   ``ViolationThresholdCriterion`` of MOEA/D and ``SelfAdaptivePenalty``, are not comparable with those
   of this version.** See :ref:`constrainedBenchmarks`.
+
+* [12/16/2026] PREA (promising-region based EMO algorithm), after Yuan, Liu, Gu, Zhang and He (IEEE
+  TEVC 25(1), 2021), in the component-based package: ``PREABuilder`` with ``PREAReplacement``,
+  ``PREASelection`` and ``PREAVariation``. It ranks the solutions with a ratio-based binary indicator,
+  keeps those inside the promising region delimited by the best ones, and removes the most crowded
+  ones with a distance parallel to the hyperplane of the normalized front, so it needs no reference
+  points or vectors.
+
+  - The replacement follows the reference implementation in PlatEMO where it differs from the paper:
+    the nondominated solutions are those with fitness greater than or equal to zero, and the promising
+    region is normalized by dividing by its upper bound. Its survivors match those of the original
+    code on the test cases.
+  - ``PREAVariation`` keeps the second child of the crossover, because the SBX of jMetal exchanges
+    the variables that are not crossed between the children; with the first one the offspring
+    resembles the partner instead of the solution that is evolved, and runs lose part of the front
+    of problems such as WFG2.
+  - ``PREAReplicationStudy`` (``org.uma.jmetal.component.examples.multiobjective.prea``) runs PREA,
+    RVEA and NSGA-III on the three-objective problems of the paper with its settings (20 runs, N = 105,
+    or N = 100 with weight vectors generated with the Riesz s-Energy method) and shows the median
+    hypervolume next to the published one. PREA reproduces the published medians of DTLZ1, DTLZ2,
+    WFG2 to WFG6, MaF1, MaF3, MaF6 and MaF7 to within 0.013; WFG1 and MaF4 are not reproduced,
+    but neither are the published values of RVEA and NSGA-III, which suggests that those two problems
+    differ from the ones in PlatEMO. ``PREAReplicationIT`` checks the median of WFG4.
+  - PREA has no mechanism to keep individuals in every region of the front, so in strongly biased
+    problems such as DTLZ4 many runs (12 of 20 with three objectives, also in the reference
+    implementation) lose the range of a decision variable and converge to an edge of the front.
+
+* [12/15/2026] jMetal 8.1 (in development). Changes that can affect existing code or results:
+
+  - ``LZ09F1`` has 30 variables by default instead of 10, as in Li and Zhang (IEEE TEVC 13(2), 2009);
+    its results with the default constructor are not comparable with those of earlier versions.
+  - ``QualityIndicatorSummary.csv``, written by ``ComputeQualityIndicators``, now has the tidy format
+    required by SAES (https://github.com/jMetal/SAES): the header is
+    ``algorithm,instance,metric,run_id,value,maximize`` instead of
+    ``Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue``, and the new column ``maximize``
+    is ``True`` for the indicators that are better when higher (e.g., HV) and ``False`` otherwise.
+
+* [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
+  comparable with those of earlier versions: its seven variables are now continuous, as in the
+  reference implementation of the RE suite (https://github.com/ryojitanabe/reproblems). ``RE41``
+  rounded them to the nearest integer, so each one could only take two or three values, the
+  problem became discrete and its reference front, computed with continuous variables, could not
+  be reached: NSGA-II, NSGA-III, MOEA/D, SMS-EMOA and RVEA all ended in the same front of 15 points
+  (IGD+ 0.249 with any seed). With the fix, NSGA-II obtains an IGD+ of about 0.07 with 40000
+  evaluations. The results of ``RE41`` are not comparable with those of earlier versions.
+
+* [12/01/2026] jMetal 8.0 is released. Changes that can affect existing code or results:
+
+  - The results of FDA1, FDA2 and FDA3 with their default settings are not comparable with those of
+    earlier versions: FDA2 implements the original definition (the former one is ``FDA2Mod``), FDA1 has
+    20 variables instead of 100, and FDA3 has five variables in x_I instead of one. FDA4 and FDA5 have
+    the number of objectives given. The method ``evalH`` of FDA1 is no longer available.
+  - ``DynamicNSGAII`` has another constructor and another behavior, it no longer extends ``NSGAII``, and
+    its observable is given by ``observable()``; its results are not comparable with those of earlier
+    versions.
+  - ``CoverageChangeDetector`` and the public field ``keyHit`` of ``TerminationByKeyboard`` are removed.
+  - ``SPEA2Builder.setK()`` had no effect, as the fitness was always computed with k = 1
+    (`#532 <https://github.com/jMetal/jMetal/issues/532>`_). The results with other values of k change;
+    those with the default, k = 1, do not. A k lower than 1, or not lower than the population size,
+    is now rejected.
+
+  New in this release: InDM2 and the support for dynamic algorithms, the problems DF1-DF14, the
+  adaptive stopping criterion ``TerminationByMutualDominationRate``, and the termination conditions
+  ``TerminationByUserRequest`` and ``TerminationByAnyOf``. The entries below give the details.
+
+* [11/19/2026] Dynamic algorithms (see the dynamic optimization page of the documentation):
+
+  - New ``DynamicAlgorithm`` (package ``org.uma.jmetal.algorithm.dynamic``), which runs a metaheuristic
+    one iteration at a time on a dynamic problem: it applies the changes of the problem between
+    iterations, restarts the search when the problem changes (and, optionally, after each round of
+    iterations: ``restartAtTheEndOfEachRound``), publishes the front at the end of each round if it
+    differs from the last one published, and ends with a ``DynamicStoppingCondition`` (iterations,
+    evaluations including the re-evaluations, rounds, changes of the problem or computing time) or with
+    ``requestStop()``. If the run ends with a change of the problem, the search is not restarted, so the
+    result is the front found before that change. Stepwise versions of NSGA-II, R-NSGA-II, WASF-GA and SMPSO/RP, and
+    ``PeriodicProblemUpdater``, a clock that updates the problem.
+  - New InDM2 (Nebro et al., Swarm and Evolutionary Computation, 2018), ported from jMetalSP without
+    streaming frameworks, with WASF-GA, R-NSGA-II or SMPSO/RP: the reference points of the decision
+    maker can change during the run from any thread (``KeyboardReferencePointReader`` reads them from
+    the console). Unlike the version of jMetalSP, it can be stopped and restarts the population once when
+    the reference points change. As in jMetalSP, it also restarts it after each round, which
+    ``restartAtTheEndOfEachRound(false)`` disables.
+  - ``DynamicNSGAII`` **has changed its constructor and its behavior.** It ran forever, advanced the
+    time of the problem once per round of evaluations, restarted the population at the end of every
+    round whether the problem had changed or not, and compared each front with a list that the restart
+    had already modified. It now runs on ``DynamicAlgorithm``, advances the time with the generations,
+    restarts only when the problem changes, and ends after 30 changes by default.
+  - ``RunTimeForDynamicProblemsChartObserver`` draws the reference points of the observed data, and
+    the chart can change the number of reference points. ``ChartForDynamicProblemsContainer`` adds and
+    removes its series in the Swing thread once the chart is displayed: XChart is not thread-safe, and
+    a series added by the algorithm while Swing painted the chart had no style, which made the legend
+    fail with a ``NullPointerException``. The chart no longer shows a blue point at (0, 0) named after
+    the algorithm, a placeholder that XChart needs before the first front arrives.
+  - ``CoverageChangeDetector`` is removed. ``DynamicNSGAII`` was its only user, and it compared the
+    IGD of consecutive fronts instead of the distance between them; ``DynamicAlgorithm`` publishes a
+    front when an indicator with the last published front as reference exceeds a threshold
+    (``frontChangeThreshold``).
+
+* [11/19/2026] Dynamic problems:
+
+  - New dynamic problems DF1-DF14 of the CEC 2018 Competition on Dynamic Multiobjective Optimisation
+    (package ``org.uma.jmetal.problem.multiobjective.df``), following the technical report of Jiang
+    et al. (2017). The official MATLAB code and pymoo differ from the report in DF10, DF12 and DF13,
+    and the implementation of jMetalSP in several more problems; the Javadoc of ``DF`` lists the
+    differences. They are tested against a transcription of the report that agrees with pymoo
+    (``scripts/df_reference_values.py``).
+  - **FDA2 now implements the original definition of Farina, Deb and Amato (2004), so the results
+    obtained with it in earlier versions are not comparable.** It implemented FDA2mod, the redesign
+    of Mehnen, Wagner and Rudolph (2006), which is now the class ``FDA2Mod``; it is also the FDA2 of
+    jMetalSP, presumably the one of the experiments of InDM2, whose paper describes the original FDA2.
+  - FDA1 has 20 variables by default, as suggested in the paper, instead of 100, and its constructor
+    with an observable, which ignored it, is deprecated. FDA3 has five variables in x_I by default
+    instead of one (``new FDA3(31, 2, 1)`` gives the former setting). FDA4 and FDA5 have the number
+    of objectives given, instead of always three.
+  - The FDA and DF problems are marked as changed only when their time instant changes, not every
+    time the counter is updated, and their frequency and severity of change can be set.
 
 * [11/11/2026] New adaptive stopping criterion ``TerminationByMutualDominationRate``, which
   implements MGBM (Martí et al., Information Sciences, 2016): it stops when the mutual domination
@@ -203,8 +319,8 @@ only includes the latest entries.
 
 * [11/03/2026] Fixed the binary tournament of ``AsynchronousMultiThreadedNSGAII``: it compared the ranks
   of a ranking of its own that nobody computed, so every solution had rank -1 and the parents were
-  chosen by crowding distance only. **The results obtained with this algorithm and with
-  ``AsynchronousMultiThreadedNSGAIIWithUnboundedArchive`` in earlier versions are not comparable with
+  chosen by crowding distance only. **The results obtained with this algorithm and with**
+  ``AsynchronousMultiThreadedNSGAIIWithUnboundedArchive`` **in earlier versions are not comparable with
   those of this version.** The tournament and the replacement now share the ranking, and a new
   constructor takes it, e.g. a ``FastNonDominatedSortRanking`` with a
   ``DominanceWithConstraintsComparator`` to follow the constrained-domination principle.
@@ -219,7 +335,7 @@ only includes the latest entries.
 * [10/29/2026] Fixed the ``CURRENT_TO_RAND_1_BIN`` and ``CURRENT_TO_RAND_1_EXP`` variants of
   ``DifferentialEvolutionCrossover``: they had no mutation, so every mutated variable was set to 0
   (and then repaired into its bounds). **The results obtained with these variants in earlier
-  versions, including those of configurations of ``jmetal-auto`` that choose them, are not valid.**
+  versions, including those of configurations of** ``jmetal-auto`` **that choose them, are not valid.**
   They now apply current-to-rand/1, ``x + F (r3 - x) + F (r1 - r2)``, with the same factor F for both
   terms, and an unknown mutation type throws a ``JMetalException`` instead of yielding 0.
 
@@ -531,7 +647,7 @@ only includes the latest entries.
   problems with constraints,
   because C-RVEA combined with the non-dominated filter of RVEA* lets infeasible solutions remove
   every feasible one (see the `documentation
-  <https://jmetal.readthedocs.io/en/latest/constrained-rvea.html>`_).
+  <https://jmetal.readthedocs.io/en/latest/constrained-rvea.html>`__).
 
 * [10/20/2026] Fixed ``LIRCMOP14``: it declared three constraints and computed the third one, the
   ring between radii 1.6 and 1.75, but did not store it, so that constraint was never violated.
@@ -573,7 +689,7 @@ only includes the latest entries.
   ``SMSEMOAReplacement`` ranks the whole population instead of updating it incrementally when the
   solutions have constraints, so it honors the comparator of its ranking; the default ranking of
   ``SMSEMOABuilder`` ignores constraints, so a constraint-aware ranking must be set to use it (see
-  the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`_). Results on
+  the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`__). Results on
   problems without constraints do not change.
 
 * [10/15/2026] The Maven build pins ``maven-surefire-plugin`` to 3.5.3 (and upgrades
@@ -776,4 +892,4 @@ only includes the latest entries.
 
 * [3/28/2022] The CF benchmark of constrained multi-objective problems, defined in `Constrained Multiobjective Optimization: Test Problem Construction and Performance Evaluations <https://doi.org/10.1109/TEVC.2020.3011829>`_, has been included.
 
-* [3/28/2022] The constraint handling code has been refactorized and the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`_ has been updated.
+* [3/28/2022] The constraint handling code has been refactorized and the `documentation <https://jmetal.readthedocs.io/en/latest/constraints.html>`__ has been updated.
