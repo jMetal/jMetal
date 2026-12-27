@@ -215,6 +215,65 @@ class StochasticUniversalSamplingTest {
       double average = bestSolutionCounts.stream().mapToInt(Integer::intValue).average().orElse(0);
       assertThat(average).isGreaterThan(0);
     }
+
+    @Test
+    @DisplayName("Given a population, when select is called, then consecutive parents are not neighbors in the ranking")
+    void givenPopulation_whenSelectIsCalled_thenConsecutiveParentsAreNotNeighborsInTheRanking() {
+      // Arrange
+      int size = 100;
+      List<DoubleSolution> solutions = createSolutionsWithRankAsObjective(size);
+      Comparator<DoubleSolution> comparator = Comparator.comparingDouble(s -> s.objectives()[0]);
+      StochasticUniversalSampling<DoubleSolution> selection = new StochasticUniversalSampling<>(size, comparator);
+
+      // Act: count the pairs of parents made of one solution or of two with adjacent ranks
+      int runs = 50;
+      int neighbors = 0;
+      for (int run = 0; run < runs; run++) {
+        List<DoubleSolution> matingPool = selection.select(solutions);
+        for (int i = 0; i < size; i += 2) {
+          double distance =
+              Math.abs(matingPool.get(i).objectives()[0] - matingPool.get(i + 1).objectives()[0]);
+          if (distance <= 1.0) {
+            neighbors++;
+          }
+        }
+      }
+
+      // Assert: about 3% in a random order, about 87% in the order of the ranking
+      double ratio = neighbors / (runs * size / 2.0);
+      assertThat(ratio).isLessThan(0.2);
+    }
+
+    @Test
+    @DisplayName("Given a population, when select is called, then each solution is selected its expected number of times")
+    void givenPopulation_whenSelectIsCalled_thenEachSolutionIsSelectedItsExpectedNumberOfTimes() {
+      // Arrange
+      int size = 100;
+      List<DoubleSolution> solutions = createSolutionsWithRankAsObjective(size);
+      Comparator<DoubleSolution> comparator = Comparator.comparingDouble(s -> s.objectives()[0]);
+      StochasticUniversalSampling<DoubleSolution> selection = new StochasticUniversalSampling<>(size, comparator);
+
+      // Act
+      Map<Double, Integer> counts = new HashMap<>();
+      selection.select(solutions).forEach(s -> counts.merge(s.objectives()[0], 1, Integer::sum));
+
+      // Assert: the copies differ from size * (n - rank) / (1 + ... + n) in less than one
+      for (int rank = 0; rank < size; rank++) {
+        double expected = size * (size - rank) / (size * (size + 1) / 2.0);
+        assertThat((double) counts.getOrDefault((double) rank, 0))
+            .isBetween(Math.floor(expected), Math.ceil(expected));
+      }
+    }
+
+    private List<DoubleSolution> createSolutionsWithRankAsObjective(int size) {
+      List<DoubleSolution> solutions = new ArrayList<>();
+      for (int i = 0; i < size; i++) {
+        DoubleSolution solution = mock(DoubleSolution.class);
+        when(solution.objectives()).thenReturn(new double[]{(double) i});
+        solutions.add(solution);
+      }
+      return solutions;
+    }
   }
 
   @Nested
