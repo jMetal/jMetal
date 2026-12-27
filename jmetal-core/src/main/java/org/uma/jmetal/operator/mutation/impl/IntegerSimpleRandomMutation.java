@@ -71,7 +71,9 @@ public class IntegerSimpleRandomMutation implements MutationOperator<IntegerSolu
                 Integer lowerBound = bounds.getLowerBound();
                 Integer upperBound = bounds.getUpperBound();
                 Double randomValue = randomGenerator.getRandomValue();
-                Integer value = (int) (lowerBound + ((upperBound - lowerBound) * randomValue));
+                long numberOfValues = (long) upperBound - lowerBound + 1;
+                long offset = (long) (numberOfValues * randomValue);
+                Integer value = (int) Math.min(upperBound, lowerBound + offset);
 
                 solution.variables().set(i, value);
             }
