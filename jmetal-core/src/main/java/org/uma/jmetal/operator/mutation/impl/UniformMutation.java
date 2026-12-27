@@ -37,6 +37,10 @@ public class UniformMutation implements MutationOperator<DoubleSolution> {
       double perturbation,
       RepairDoubleSolution solutionRepair,
       RandomGenerator<Double> randomGenerator) {
+    Check.probabilityIsValid(mutationProbability, "mutationProbability");
+    Check.valueIsFinite(perturbation, "perturbation");
+    Check.valueIsNotNegative(perturbation, "perturbation");
+
     this.mutationProbability = mutationProbability;
     this.perturbation = perturbation;
     this.randomGenerator = randomGenerator;

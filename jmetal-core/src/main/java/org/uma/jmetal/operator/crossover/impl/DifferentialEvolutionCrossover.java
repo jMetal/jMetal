@@ -133,6 +133,9 @@ public class DifferentialEvolutionCrossover implements CrossoverOperator<DoubleS
           DE_VARIANT variant,
           BoundedRandomGenerator<Integer> jRandomGenerator,
           BoundedRandomGenerator<Double> crRandomGenerator) {
+    Check.probabilityIsValid(cr, "cr");
+    Check.valueIsFinite(f, "f");
+
     this.cr = cr;
     this.f = f;
     this.variant = variant;

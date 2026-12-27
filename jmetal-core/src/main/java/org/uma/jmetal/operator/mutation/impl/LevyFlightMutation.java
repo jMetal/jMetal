@@ -116,13 +116,13 @@ public class LevyFlightMutation implements MutationOperator<DoubleSolution> {
           double stepSize,
           RepairDoubleSolution solutionRepair,
           RandomGenerator<Double> randomGenerator) {
-    if (mutationProbability < 0 || mutationProbability > 1) {
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
       throw new JMetalException("Mutation probability must be in [0, 1]");
     }
-    if (beta <= 1 || beta > 2) {
+    if (!(beta > 1 && beta <= 2)) {
       throw new JMetalException("Beta parameter must be in (1, 2]");
     }
-    if (stepSize <= 0) {
+    if (!(stepSize > 0)) {
       throw new JMetalException("Step size must be positive");
     }
 
@@ -273,7 +273,7 @@ public class LevyFlightMutation implements MutationOperator<DoubleSolution> {
    * @param mutationProbability The new mutation probability
    */
   public void mutationProbability(double mutationProbability) {
-    if (mutationProbability < 0 || mutationProbability > 1) {
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
       throw new JMetalException("Mutation probability must be in [0, 1]");
     }
     this.mutationProbability = mutationProbability;
@@ -294,7 +294,7 @@ public class LevyFlightMutation implements MutationOperator<DoubleSolution> {
    * @param beta The new beta parameter
    */
   public void beta(double beta) {
-    if (beta <= 1 || beta > 2) {
+    if (!(beta > 1 && beta <= 2)) {
       throw new JMetalException("Beta parameter must be in (1, 2]");
     }
     this.beta = beta;
@@ -315,7 +315,7 @@ public class LevyFlightMutation implements MutationOperator<DoubleSolution> {
    * @param stepSize The new step size parameter
    */
   public void stepSize(double stepSize) {
-    if (stepSize <= 0) {
+    if (!(stepSize > 0)) {
       throw new JMetalException("Step size must be positive");
     }
     this.stepSize = stepSize;

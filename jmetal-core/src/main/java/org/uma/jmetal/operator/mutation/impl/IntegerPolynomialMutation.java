@@ -64,10 +64,10 @@ public class IntegerPolynomialMutation implements MutationOperator<IntegerSoluti
   /** Constructor */
   public IntegerPolynomialMutation(double mutationProbability, double distributionIndex,
       RepairDoubleSolution solutionRepair, RandomGenerator<Double> randomGenerator) {
-    if (mutationProbability < 0) {
-      throw new JMetalException("Mutation probability is negative: " + mutationProbability) ;
-    } else if (distributionIndex < 0) {
-      throw new JMetalException("Distribution index is negative: " + distributionIndex);
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
+      throw new JMetalException("Mutation probability is not in [0, 1]: " + mutationProbability) ;
+    } else if (!(distributionIndex >= 0)) {
+      throw new JMetalException("Distribution index is negative or NaN: " + distributionIndex);
     }
     this.mutationProbability = mutationProbability;
     this.distributionIndex = distributionIndex;

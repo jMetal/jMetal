@@ -58,6 +58,7 @@ public class SDXCrossover implements CrossoverOperator<DoubleSolution> {
       RepairDoubleSolution solutionRepair,
       RandomGenerator<Double> randomGenerator) {
     Check.probabilityIsValid(crossoverProbability);
+    Check.valueIsFinite(f, "f");
     Check.notNull(solutionRepair);
     Check.notNull(randomGenerator);
 
