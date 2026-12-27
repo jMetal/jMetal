@@ -61,7 +61,7 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
 
     for (QualityIndicator indicator : experiment.getIndicatorList()) {
       Vector<Vector<Double>> data = readData(indicator);
-      double []averageRanking = computeAverageRanking(data) ;
+      double []averageRanking = computeAverageRanking(data, indicator.isTheLowerTheIndicatorValueTheBetter()) ;
       String fileContents = prepareFileOutputContents(averageRanking) ;
       writeLatexFile(indicator, fileContents);
     }
@@ -125,7 +125,7 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
     }
   }
 
-  private double[] computeAverageRanking(Vector<Vector<Double>> data) {
+  private double[] computeAverageRanking(Vector<Vector<Double>> data, boolean lowerIsBetter) {
     /*Compute the average performance per algorithm for each data set*/
     double[][] mean = new double[numberOfProblems][numberOfAlgorithms];
 
@@ -143,7 +143,8 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
       for (int j=0; j<numberOfAlgorithms; j++){
         order.get(i).add(new ImmutablePair<>(j, mean[i][j]));
       }
-      order.get(i).sort(Comparator.comparingDouble(pair -> Math.abs(pair.getValue())));
+      // The best algorithm is the first one, so it gets the rank 1
+      order.get(i).sort(Comparator.comparingDouble(pair -> lowerIsBetter ? pair.getValue() : -pair.getValue()));
     }
 
     /*building of the rankings table per algorithms and data sets*/
