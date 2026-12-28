@@ -71,6 +71,9 @@ only includes the latest entries.
     an underscore or another special character (``%``, ``&``, ``#``...). The names are now plain text:
     LaTeX code included on purpose in a name, such as ``NSGA-II$_{D}$``, is printed literally instead
     of being interpreted. The Friedman tables are written in UTF-8.
+  - The tables of ``GenerateLatexTablesWithStatistics`` compile without errors with ``xcolor`` 3.00 and
+    later (`#546 <https://github.com/jMetal/jMetal/pull/546>`_). They loaded the package with an
+    option that does not exist. The tables look the same.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
