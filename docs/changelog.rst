@@ -114,6 +114,14 @@ only includes the latest entries.
     the parameter ``nonUniformMutationPerturbation`` had no effect. The results of the configurations
     with ``--mutation nonUniform`` change, and those obtained with earlier versions by an automatic
     configuration tool may not be the best ones any more.
+  - ``ABYSSBuilder.setMutationOperator`` had no effect, because the local search was created before
+    the call with the default mutation (`#540 <https://github.com/jMetal/jMetal/pull/540>`_). The
+    results of AbYSS change if that method is called; those of the default configuration do not. An
+    improvement operator set with ``setImprovementOperator`` keeps its own mutation.
+  - ``DMOPSOBuilder.setSolutionListEvaluator`` had no effect: dMOPSO always evaluated the particles
+    sequentially (`#544 <https://github.com/jMetal/jMetal/pull/544>`_). The whole swarm is now evaluated
+    with the evaluator in every iteration, so a multithreaded one can be used. The results do not
+    change.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
