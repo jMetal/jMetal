@@ -69,22 +69,6 @@ public final class Subregions {
   }
 
   /**
-   * Returns the nadir point of a set of vectors: the maximum of every component.
-   *
-   * @param points the vectors (rows), at least one
-   * @return the nadir point
-   */
-  public static double[] nadirPoint(double[][] points) {
-    double[] nadir = Arrays.copyOf(points[0], points[0].length);
-    for (double[] point : points) {
-      for (int j = 0; j < nadir.length; j++) {
-        nadir[j] = Math.max(nadir[j], point[j]);
-      }
-    }
-    return nadir;
-  }
-
-  /**
    * Returns the Tchebycheff value {@code max_j |f_j - z_j| / w_j} of a vector of objectives, as
    * in PlatEMO.
    *
@@ -110,58 +94,13 @@ public final class Subregions {
    * @return the Tchebycheff value of each row
    */
   public static double[] tchebycheffInOwnSubregion(double[][] points, double[][] weights) {
-    return tchebycheffInOwnSubregion(points, weights, idealPoint(points));
-  }
-
-  /**
-   * Returns the Tchebycheff values of some vectors, each one with the weight vector of its
-   * subregion.
-   *
-   * @param points the vectors of objectives (rows)
-   * @param weights the weight vectors
-   * @param idealPoint the ideal point, which can be the one of a larger set
-   * @return the Tchebycheff value of each row
-   */
-  public static double[] tchebycheffInOwnSubregion(
-      double[][] points, double[][] weights, double[] idealPoint) {
+    double[] idealPoint = idealPoint(points);
     int[] regions = associate(points, weights);
     double[] values = new double[points.length];
     for (int i = 0; i < points.length; i++) {
       values[i] = tchebycheff(points[i], idealPoint, weights[regions[i]]);
     }
     return values;
-  }
-
-  /**
-   * Returns the index of the largest value; the first one in case of a tie.
-   *
-   * @param values the values, at least one
-   * @return the index of the first maximum
-   */
-  public static int indexOfMaximum(double[] values) {
-    int best = 0;
-    for (int i = 1; i < values.length; i++) {
-      if (values[i] > values[best]) {
-        best = i;
-      }
-    }
-    return best;
-  }
-
-  /**
-   * Returns the index of the smallest value; the first one in case of a tie.
-   *
-   * @param values the values, at least one
-   * @return the index of the first minimum
-   */
-  public static int indexOfMinimum(double[] values) {
-    int best = 0;
-    for (int i = 1; i < values.length; i++) {
-      if (values[i] < values[best]) {
-        best = i;
-      }
-    }
-    return best;
   }
 
   private static double dot(double[] a, double[] b) {

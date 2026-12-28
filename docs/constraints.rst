@@ -372,7 +372,7 @@ The ``MOEADSolvingCF4Example`` and ``MOEADDESolvingCF10Example`` classes illustr
 Algorithms for constrained problems
 -----------------------------------
 
-Besides the general-purpose algorithms, which handle the constraints with a comparator, a ranking or a constraint-handling technique, the ``jmetal-algorithm`` sub-project includes algorithms designed for problems with constraints. They handle the constraints by themselves, so they do not take a constraint-handling technique. Their implementations follow the ones of PlatEMO, and the javadoc of each class lists where they differ from the paper and from PlatEMO.
+Besides the general-purpose algorithms, which handle the constraints with a comparator, a ranking or a constraint-handling technique, the ``jmetal-algorithm`` sub-project includes algorithms designed for problems with constraints. They handle the constraints by themselves, so they do not take a constraint-handling technique. Their implementations take the ones of PlatEMO as reference, and the javadoc of each class lists where they differ from the paper and from PlatEMO.
 
 CCMO
 ~~~~
@@ -419,7 +419,15 @@ Each parent is the winner of a binary tournament in one of the archives, chosen 
   algorithm.run();
   List<DoubleSolution> result = algorithm.result();
 
-The implementation follows the one of PlatEMO, also where it differs from the paper, except in the ideal point of the Tchebycheff functions, which follows the paper: it is the one of the set that each archive selects from (the accumulated fronts of the feasible solutions in the CA, and the current DA and the offspring in the DA). PlatEMO takes instead the ideal point of the solutions that it compares, often two or three, and the code of the authors the one of all the solutions evaluated in the run, with no measurable difference from the one of the paper. The javadoc of ``CTAEA`` lists the other differences with the paper, such as the probability of taking the second parent from the CA and the association of the solutions with the subregions on the objectives without normalization. With these settings, in 31 runs on C1-DTLZ1 and C3-DTLZ4 with three objectives (500 and 750 generations) and on MW3 (300 generations of 100 solutions), all the solutions of the result are feasible and the median IGD+ (on the objectives without normalization) is 0.015, 0.047 and 0.0038.
+The implementation follows the paper in three rules in which PlatEMO differs from it:
+
+* the probability of taking the second parent from the CA is the proportion of the non-dominated solutions of both archives that belong to the CA (PlatEMO uses the proportion of non-dominated solutions of the CA sorted alone);
+* when the CA is truncated, the distance between two solutions with the same objectives is zero, so one of them is removed first (PlatEMO ignores the zero distances);
+* the ideal point of the Tchebycheff functions is the one of the set that each archive selects from: the accumulated fronts of the feasible solutions in the CA, and the current DA and the offspring in the DA (PlatEMO takes the one of the solutions that it compares, often two or three).
+
+In the normalization, it follows the code of the authors instead of the text of the paper: the solutions are associated with the subregions on their objectives without normalization. With the normalization of the paper, or with the one that PlatEMO applies in the truncation of the CA, the algorithm does not cross the infeasible region of C1-DTLZ3. The price is that the subregions depend on the scale of the objectives: if their ranges are very different, most of the solutions fall in a few subregions, so the objectives should be scaled in the problem.
+
+With these settings, in 31 runs on C1-DTLZ1, C1-DTLZ3 and C3-DTLZ4 with three objectives (500, 1000 and 750 generations) and on MW3 (300 generations of 100 solutions), all the solutions of the result are feasible and the median IGD+ (on the objectives without normalization) is 0.015, 0.026, 0.053 and 0.0033. On C3-DTLZ4, about 3% of the runs (21 of 693) end with a result that covers only an edge of the front, where one objective is zero.
 
 ToP
 ~~~

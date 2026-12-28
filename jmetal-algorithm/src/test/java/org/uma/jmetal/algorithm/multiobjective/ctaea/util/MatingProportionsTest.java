@@ -29,10 +29,10 @@ class MatingProportionsTest {
   class WhenComputingTheProportions {
 
     @Test
-    @DisplayName("given two archives, when computing, then the shares follow PlatEMO")
-    void givenTwoArchives_whenComputing_thenTheSharesFollowPlatEMO() {
-      // Arrange: in the union, (0, 1), (1, 0) and (0.5, 0.5) are non-dominated; in the CA alone,
-      // (0, 1) and (1, 0) are; the constraints are ignored
+    @DisplayName("given two archives, when computing, then the shares are those of the union")
+    void givenTwoArchives_whenComputing_thenTheSharesAreThoseOfTheNonDominatedSolutions() {
+      // Arrange: the non-dominated solutions of the union are (0, 1) and (1, 0), of the CA, and
+      // (0.5, 0.5), of the DA; the constraints are ignored
       List<DoubleSolution> convergenceArchive =
           List.of(solution(0.0, 0.0, 1.0), solution(-1.0, 1.0, 0.0), solution(0.0, 2.0, 2.0));
       List<DoubleSolution> diversityArchive =
@@ -42,9 +42,8 @@ class MatingProportionsTest {
       MatingProportions proportions = MatingProportions.of(convergenceArchive, diversityArchive);
 
       // Assert
-      assertEquals(2.0 / 6.0, proportions.convergenceShare(), EPSILON);
-      assertEquals(1.0 / 6.0, proportions.diversityShare(), EPSILON);
-      assertEquals(2.0 / 3.0, proportions.nonDominatedShareOfConvergenceArchive(), EPSILON);
+      assertEquals(2.0 / 3.0, proportions.convergenceShare(), EPSILON);
+      assertEquals(1.0 / 3.0, proportions.diversityShare(), EPSILON);
     }
 
     @Test
@@ -61,8 +60,7 @@ class MatingProportionsTest {
 
       // Assert
       assertEquals(0.0, proportions.convergenceShare(), EPSILON);
-      assertEquals(1.0 / 4.0, proportions.diversityShare(), EPSILON);
-      assertEquals(1.0, proportions.nonDominatedShareOfConvergenceArchive(), EPSILON);
+      assertEquals(1.0, proportions.diversityShare(), EPSILON);
     }
 
     @Test

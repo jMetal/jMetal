@@ -12,6 +12,7 @@ import org.uma.jmetal.operator.crossover.impl.SBXCrossover;
 import org.uma.jmetal.operator.mutation.impl.PolynomialMutation;
 import org.uma.jmetal.problem.doubleproblem.DoubleProblem;
 import org.uma.jmetal.problem.multiobjective.cdtlz.C1_DTLZ1;
+import org.uma.jmetal.problem.multiobjective.cdtlz.C1_DTLZ3;
 import org.uma.jmetal.problem.multiobjective.cdtlz.C3_DTLZ4;
 import org.uma.jmetal.problem.multiobjective.mw.MW3;
 import org.uma.jmetal.qualityindicator.impl.InvertedGenerationalDistancePlus;
@@ -27,7 +28,8 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
  * index 20) and 100 requested weight vectors.
  *
  * <p>The thresholds of IGD+ are at least 1.5 times the worst value of 31 runs with the seeds 1 to
- * 31 (C1-DTLZ1: 0.0146-0.0193; C3-DTLZ4: 0.0462-0.0475; MW3: 0.0029-0.0055).
+ * 31 (C1-DTLZ1: 0.0146-0.0209; C1-DTLZ3: 0.0236-0.0995; C3-DTLZ4: 0.0505-0.0577; MW3:
+ * 0.0028-0.0044), without a run on C3-DTLZ4 (0.39) whose result covers only an edge of the front.
  */
 @DisplayName("Integration tests for class CTAEA")
 class CTAEAIT {
@@ -72,7 +74,20 @@ class CTAEAIT {
     // Assert
     assertEquals(91, result.size());
     assertTrue(allFeasible(result));
-    assertTrue(igdPlus(result, "C1_DTLZ1.3D.csv") < 0.03);
+    assertTrue(igdPlus(result, "C1_DTLZ1.3D.csv") < 0.035);
+  }
+
+  @Test
+  @DisplayName("given C1-DTLZ3 with three objectives, when running, then it crosses the barrier")
+  void givenC1DTLZ3_whenRunning_thenTheInfeasibleBarrierIsCrossed() throws IOException {
+    // Act: 1000 generations of 91 solutions, as in the paper. The solutions with a norm between 4
+    // and 9 are infeasible, and the norm of the solutions of the front is 1
+    List<DoubleSolution> result = run(new C1_DTLZ3(), 91 * 1000);
+
+    // Assert
+    assertEquals(91, result.size());
+    assertTrue(allFeasible(result));
+    assertTrue(igdPlus(result, "C1_DTLZ3.3D.csv") < 0.15);
   }
 
   @Test

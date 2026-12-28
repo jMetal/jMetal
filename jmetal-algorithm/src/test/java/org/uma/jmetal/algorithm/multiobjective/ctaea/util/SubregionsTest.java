@@ -84,30 +84,13 @@ class SubregionsTest {
     }
 
     @Test
-    @DisplayName("given a set, when computing the ideal and nadir points, then they are the bounds")
-    void givenASet_whenComputingTheIdealAndNadirPoints_thenTheyAreTheBounds() {
+    @DisplayName("given a set, when computing the ideal point, then it is the lower bound")
+    void givenASet_whenComputingTheIdealPoint_thenItIsTheLowerBound() {
       // Arrange
       double[][] points = {{1.0, 4.0}, {3.0, 2.0}, {2.0, 5.0}};
 
       // Act & Assert
       assertArrayEquals(new double[] {1.0, 2.0}, Subregions.idealPoint(points), EPSILON);
-      assertArrayEquals(new double[] {3.0, 5.0}, Subregions.nadirPoint(points), EPSILON);
-    }
-  }
-
-  @Nested
-  @DisplayName("When looking for the extreme values")
-  class WhenLookingForTheExtremeValues {
-
-    @Test
-    @DisplayName("given ties, when looking for the maximum and minimum, then the first index wins")
-    void givenTies_whenLookingForTheMaximumAndMinimum_thenTheFirstIndexWins() {
-      // Arrange
-      double[] values = {1.0, 3.0, 0.0, 3.0, 0.0};
-
-      // Act & Assert
-      assertEquals(1, Subregions.indexOfMaximum(values));
-      assertEquals(2, Subregions.indexOfMinimum(values));
     }
   }
 }
