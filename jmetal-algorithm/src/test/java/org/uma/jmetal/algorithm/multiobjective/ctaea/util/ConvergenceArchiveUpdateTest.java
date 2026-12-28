@@ -76,7 +76,7 @@ class ConvergenceArchiveUpdateTest {
     @DisplayName("given a crowded subregion, when updating, then its worst solution is removed")
     void givenACrowdedSubregion_whenUpdating_thenItsWorstSolutionIsRemoved() {
       // Arrange: a and b are in the first subregion; b has the largest Tchebycheff value with
-      // the ideal point of {a, b}, (0, 0.9); e is dominated and is not considered
+      // the ideal point of {a, b, c, d}, (0, 0); e is dominated and is not considered
       DoubleSolution a = solution(0.0, 0.0, 1.0);
       DoubleSolution b = solution(0.0, 0.1, 0.9);
       DoubleSolution c = solution(0.0, 0.5, 0.5);
@@ -110,20 +110,38 @@ class ConvergenceArchiveUpdateTest {
     }
 
     @Test
-    @DisplayName("given the closest pair, when choosing the worst, then Tchebycheff decides")
-    void givenTheClosestPair_whenChoosingTheWorst_thenTheTchebycheffValueDecides() {
-      // Arrange: q and r are in the second subregion, the most crowded one, and r is the farthest
-      // from the ideal point of the pair, (0.48, 0.5)
+    @DisplayName("given the closest pair, when updating, then the Tchebycheff value decides")
+    void givenTheClosestPair_whenUpdating_thenTheTchebycheffValueDecides() {
+      // Arrange: q and r are in the second subregion, the most crowded one, and r has the largest
+      // Tchebycheff value
       DoubleSolution p = solution(0.0, 0.0, 1.0);
       DoubleSolution q = solution(0.0, 0.48, 0.5);
-      DoubleSolution r = solution(0.0, 0.5, 0.52);
+      DoubleSolution r = solution(0.0, 0.54, 0.46);
       DoubleSolution s = solution(0.0, 1.0, 0.0);
 
       // Act
-      DoubleSolution worst = update.worstOfTheMostCrowdedSubregion(List.of(p, q, r, s));
+      List<DoubleSolution> result = update.update(List.of(), List.of(p, q, r, s));
 
       // Assert
-      assertSame(r, worst);
+      assertSameSolutions(List.of(p, q, s), result);
+    }
+
+    @Test
+    @DisplayName("given the closest pair, when updating, then the ideal point is that of the set")
+    void givenTheClosestPair_whenUpdating_thenTheIdealPointIsTheOneOfTheWholeSet() {
+      // Arrange: q and r are in the second subregion, the most crowded one. With the ideal point
+      // of the four solutions, (0, 0), their Tchebycheff values are 1.2 and 1.1; with the one of
+      // the pair, (0.4, 0.5), they would be 0.2 and 0.3, and r would be removed
+      DoubleSolution p = solution(0.0, 0.0, 1.0);
+      DoubleSolution q = solution(0.0, 0.4, 0.6);
+      DoubleSolution r = solution(0.0, 0.55, 0.5);
+      DoubleSolution s = solution(0.0, 1.0, 0.0);
+
+      // Act
+      List<DoubleSolution> result = update.update(List.of(p, q), List.of(r, s));
+
+      // Assert
+      assertSameSolutions(List.of(p, r, s), result);
     }
   }
 

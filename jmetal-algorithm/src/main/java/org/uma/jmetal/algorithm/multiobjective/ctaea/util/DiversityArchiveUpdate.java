@@ -1,25 +1,27 @@
 package org.uma.jmetal.algorithm.multiobjective.ctaea.util;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import org.uma.jmetal.solution.Solution;
 import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
 
 /**
- * Update of the diversity archive (DA) of C-TAEA, transcribed from the {@code UpdateDA} function
- * of PlatEMO. The DA ignores the constraints: it is filled with the solutions of the current DA
- * and the offspring that best complement the (already updated) convergence archive (CA) in the
- * subregions where the CA has few solutions.
+ * Update of the diversity archive (DA) of C-TAEA. It follows the {@code UpdateDA} function of
+ * PlatEMO, except in the ideal point, which is the one of the paper. The DA ignores the
+ * constraints: it is filled with the solutions of the current DA and the offspring that best
+ * complement the (already updated) convergence archive (CA) in the subregions where the CA has few
+ * solutions.
  *
  * <p>Both the candidates and the CA are associated with the subregions on their raw objectives.
  * In iteration {@code itr} (starting at 1), every subregion i (in order) with fewer than {@code
  * itr} solutions of the CA receives up to {@code itr} minus that number of candidates of the same
  * subregion: each time, the candidate with the smallest Tchebycheff value among the
  * non-dominated candidates of the subregion is moved to the new DA (the first one in case of a
- * tie), computed with the weight vector of the subregion and the ideal point of those
- * non-dominated candidates. The iterations go on until the DA has as many solutions as weight
- * vectors.
+ * tie), computed with the weight vector of the subregion and the ideal point of the current DA and
+ * the offspring. The iterations go on until the DA has as many solutions as weight vectors.
  *
  * <p>Solutions are removed from the candidates by identity, never with {@code equals}.
  *
@@ -53,34 +55,29 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
     Check.notNull(diversityArchive, "diversityArchive");
     Check.notNull(offspring, "offspring");
 
-    int size = weights.length;
     List<S> candidates = new ArrayList<>(diversityArchive);
     candidates.addAll(offspring);
-    List<Integer> candidateRegions = new ArrayList<>(candidates.size());
-    for (S candidate : candidates) {
-      candidateRegions.add(Subregions.associate(candidate.objectives(), weights));
+    if (candidates.isEmpty()) {
+      return candidates;
     }
 
+    int size = weights.length;
+    List<Subregion<S>> subregions = classify(candidates);
     int[] solutionsOfTheConvergenceArchive = new int[size];
     for (S solution : convergenceArchive) {
       solutionsOfTheConvergenceArchive[Subregions.associate(solution.objectives(), weights)]++;
     }
 
-    List<S> selected = new ArrayList<>(size);
+    int newSize = Math.min(size, candidates.size());
+    List<S> selected = new ArrayList<>(newSize);
     int iteration = 1;
-    while (selected.size() < size && !candidates.isEmpty()) {
-      for (int region = 0; region < size && selected.size() < size; region++) {
+    while (selected.size() < newSize) {
+      for (int region = 0; region < size; region++) {
+        Subregion<S> subregion = subregions.get(region);
         int missing = iteration - solutionsOfTheConvergenceArchive[region];
-        for (int j = 0; j < missing; j++) {
-          int best = bestCandidateOfTheSubregion(candidates, candidateRegions, region);
-          if (best < 0) {
-            break;
-          }
-          S solution = candidates.remove(best);
-          candidateRegions.remove(best);
-          if (selected.size() < size) {
-            selected.add(solution);
-          }
+        while (missing > 0 && !subregion.isEmpty() && selected.size() < newSize) {
+          selected.add(subregion.takeBest());
+          missing--;
         }
       }
       iteration++;
@@ -88,40 +85,85 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
     return selected;
   }
 
+  /** Distributes the candidates among the subregions of the weight vectors. */
+  private List<Subregion<S>> classify(List<S> candidates) {
+    double[] idealPoint =
+        Subregions.idealPoint(SolutionListUtils.getMatrixWithObjectiveValues(candidates));
+    List<Subregion<S>> subregions = new ArrayList<>(weights.length);
+    for (double[] weight : weights) {
+      subregions.add(new Subregion<>(weight, idealPoint));
+    }
+    for (S candidate : candidates) {
+      subregions.get(Subregions.associate(candidate.objectives(), weights)).add(candidate);
+    }
+    return subregions;
+  }
+
   /**
-   * Returns the index (in the candidates) of the non-dominated candidate of a subregion with the
-   * smallest Tchebycheff value, or -1 if the subregion has no candidates.
+   * The candidates of a subregion that have not been selected yet. The number of them that
+   * dominate each one is kept up to date, so the non-dominated ones are known after each selection
+   * without sorting the subregion again.
    */
-  private int bestCandidateOfTheSubregion(
-      List<S> candidates, List<Integer> candidateRegions, int region) {
-    List<Integer> inRegion = new ArrayList<>();
-    for (int i = 0; i < candidates.size(); i++) {
-      if (candidateRegions.get(i) == region) {
-        inRegion.add(i);
-      }
-    }
-    if (inRegion.isEmpty()) {
-      return -1;
+  private static final class Subregion<S extends Solution<?>> {
+    // There is always a candidate without dominators, so the first criterion leaves the
+    // non-dominated ones
+    private static final Comparator<Candidate<?>> BEST_FIRST =
+        Comparator.<Candidate<?>>comparingInt(candidate -> candidate.dominators)
+            .thenComparingDouble(candidate -> candidate.tchebycheff);
+
+    private final double[] weight;
+    private final double[] idealPoint;
+    private final List<Candidate<S>> candidates = new ArrayList<>();
+
+    private Subregion(double[] weight, double[] idealPoint) {
+      this.weight = weight;
+      this.idealPoint = idealPoint;
     }
 
-    List<S> members = new ArrayList<>(inRegion.size());
-    for (int index : inRegion) {
-      members.add(candidates.get(index));
-    }
-    int[] fronts =
-        NonDominatedSorting.frontNumbers(SolutionListUtils.getMatrixWithObjectiveValues(members));
-    List<Integer> nonDominated = new ArrayList<>();
-    for (int i = 0; i < members.size(); i++) {
-      if (fronts[i] == 1) {
-        nonDominated.add(inRegion.get(i));
-      }
+    private boolean isEmpty() {
+      return candidates.isEmpty();
     }
 
-    double[][] objectives = new double[nonDominated.size()][];
-    for (int i = 0; i < nonDominated.size(); i++) {
-      objectives[i] = candidates.get(nonDominated.get(i)).objectives();
+    private void add(S solution) {
+      double[] objectives = solution.objectives();
+      Candidate<S> added =
+          new Candidate<>(solution, Subregions.tchebycheff(objectives, idealPoint, weight));
+      for (Candidate<S> candidate : candidates) {
+        if (NonDominatedSorting.dominates(candidate.solution.objectives(), objectives)) {
+          added.dominators++;
+        } else if (NonDominatedSorting.dominates(objectives, candidate.solution.objectives())) {
+          candidate.dominators++;
+        }
+      }
+      candidates.add(added);
     }
-    double[] tchebycheff = Subregions.tchebycheffInOwnSubregion(objectives, weights);
-    return nonDominated.get(Subregions.indexOfMinimum(tchebycheff));
+
+    /**
+     * Removes and returns the non-dominated candidate with the smallest Tchebycheff value (the
+     * first one in case of a tie). There must be at least one candidate.
+     */
+    private S takeBest() {
+      Candidate<S> best = Collections.min(candidates, BEST_FIRST);
+      candidates.remove(best);
+      for (Candidate<S> candidate : candidates) {
+        if (NonDominatedSorting.dominates(
+            best.solution.objectives(), candidate.solution.objectives())) {
+          candidate.dominators--;
+        }
+      }
+      return best.solution;
+    }
+  }
+
+  /** A candidate, with the number of remaining candidates of its subregion that dominate it. */
+  private static final class Candidate<S extends Solution<?>> {
+    private final S solution;
+    private final double tchebycheff;
+    private int dominators;
+
+    private Candidate(S solution, double tchebycheff) {
+      this.solution = solution;
+      this.tchebycheff = tchebycheff;
+    }
   }
 }

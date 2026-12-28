@@ -103,18 +103,31 @@ public final class Subregions {
 
   /**
    * Returns the Tchebycheff values of a set of vectors, each one with the weight vector of its
-   * subregion and the ideal point of the set, as PlatEMO does in C-TAEA.
+   * subregion and the ideal point of the set.
    *
    * @param points the vectors of objectives (rows), at least one
    * @param weights the weight vectors
    * @return the Tchebycheff value of each row
    */
   public static double[] tchebycheffInOwnSubregion(double[][] points, double[][] weights) {
+    return tchebycheffInOwnSubregion(points, weights, idealPoint(points));
+  }
+
+  /**
+   * Returns the Tchebycheff values of some vectors, each one with the weight vector of its
+   * subregion.
+   *
+   * @param points the vectors of objectives (rows)
+   * @param weights the weight vectors
+   * @param idealPoint the ideal point, which can be the one of a larger set
+   * @return the Tchebycheff value of each row
+   */
+  public static double[] tchebycheffInOwnSubregion(
+      double[][] points, double[][] weights, double[] idealPoint) {
     int[] regions = associate(points, weights);
-    double[] ideal = idealPoint(points);
     double[] values = new double[points.length];
     for (int i = 0; i < points.length; i++) {
-      values[i] = tchebycheff(points[i], ideal, weights[regions[i]]);
+      values[i] = tchebycheff(points[i], idealPoint, weights[regions[i]]);
     }
     return values;
   }
