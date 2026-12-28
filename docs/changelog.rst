@@ -151,6 +151,14 @@ only includes the latest entries.
     (`#553 <https://github.com/jMetal/jMetal/pull/553>`_). In problems with constraints, a run could stop
     as if it had succeeded without having found any feasible solution. Nothing changes in the problems
     without constraints.
+  - ``CF13`` is named ``CF13`` (`#534 <https://github.com/jMetal/jMetal/pull/534>`_). Its name was
+    ``CF12``, so an experiment with both problems mixed their results.
+  - The constructors of ``DifferentialEvolutionCrossover``, ``SDXCrossover``, ``IntegerSBXCrossover``,
+    ``UniformMutation``, ``NonUniformMutation``, ``SimpleRandomMutation``,
+    ``IntegerSimpleRandomMutation``, ``CDGMutation``, ``IntegerPolynomialMutation``,
+    ``PowerLawMutation`` and ``LevyFlightMutation`` reject invalid parameters, such as a ``NaN`` or a
+    probability above one, which they accepted (`#538 <https://github.com/jMetal/jMetal/pull/538>`_).
+    A mutation probability above one, which was equivalent to one, now throws an exception.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
