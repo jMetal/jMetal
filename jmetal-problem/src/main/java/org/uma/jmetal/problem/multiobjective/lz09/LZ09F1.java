@@ -14,7 +14,8 @@ public class LZ09F1 extends AbstractDoubleProblem {
   private LZ09 lz09;
 
   /**
-   * Creates a default LZ09F1 problem (10 variables and 2 objectives)
+   * Creates a default LZ09F1 problem (30 variables and 2 objectives, as in Li and Zhang,
+   * IEEE TEVC 13(2), 2009)
    **/
   public LZ09F1() {
     this(21, 1, 21);
@@ -26,7 +27,7 @@ public class LZ09F1 extends AbstractDoubleProblem {
   public LZ09F1(Integer ptype,
                 Integer dtype,
                 Integer ltype) throws JMetalException {
-    int numberOfVariables = 10;
+    int numberOfVariables = 30;
     numberOfObjectives(2);
     numberOfConstraints(0);
     name("LZ09F1");
