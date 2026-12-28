@@ -65,7 +65,7 @@ public class SolutionListUtils {
     for (int i = 1; i < solutionList.size(); i++) {
       candidateSolution = solutionList.get(i);
       flag = comparator.compare(bestKnown, candidateSolution);
-      if (flag == 1) {
+      if (flag > 0) {
         index = i;
         bestKnown = candidateSolution;
       }
@@ -95,7 +95,7 @@ public class SolutionListUtils {
     for (int i = 1; i < solutionList.size(); i++) {
       candidateSolution = solutionList.get(i);
       flag = comparator.compare(worstKnown, candidateSolution);
-      if (flag == -1) {
+      if (flag < 0) {
         index = i;
         worstKnown = candidateSolution;
       }
@@ -180,6 +180,9 @@ public class SolutionListUtils {
   @SuppressWarnings("unchecked")
   public static <S extends Solution<?>> List<S> getInvertedFront(List<S> solutionSet) {
     List<S> invertedFront = new ArrayList<>(solutionSet.size());
+    if (solutionSet.isEmpty()) {
+      return invertedFront;
+    }
     int numberOfObjectives = solutionSet.get(0).objectives().length;
 
     for (int i = 0; i < solutionSet.size(); i++) {

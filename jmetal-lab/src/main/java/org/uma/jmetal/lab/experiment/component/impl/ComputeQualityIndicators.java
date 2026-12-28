@@ -261,7 +261,7 @@ public class ComputeQualityIndicators<S extends Solution<?>, Result extends List
 
   private void writeSummaryFile(Experiment<S, Result> experiment) {
     JMetalLogger.logger.info("Writing org.uma.jmetal.experiment summary file");
-    String headerOfCSVFile = "Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue";
+    String headerOfCSVFile = "algorithm,instance,metric,run_id,value,maximize";
     String csvFileName =
         this.experiment.getExperimentBaseDirectory() + "/QualityIndicatorSummary.csv";
     resetFile(csvFileName);
@@ -282,13 +282,9 @@ public class ComputeQualityIndicators<S extends Solution<?>, Result extends List
             if (indicatorFile == null) {
               throw new JMetalException("Indicator file " + indicator.name() + " doesn't exist");
             }
-            System.out.println("-----");
-            System.out.println(indicatorFileName);
-
             List<String> fileArray;
             fileArray = Files.readAllLines(indicatorFile, StandardCharsets.UTF_8);
-            System.out.println(fileArray);
-            System.out.println("++++++");
+            boolean maximize = !indicator.isTheLowerTheIndicatorValueTheBetter();
 
             for (int i = 0; i < fileArray.size(); i++) {
               String row =
@@ -300,7 +296,9 @@ public class ComputeQualityIndicators<S extends Solution<?>, Result extends List
                       + ","
                       + i
                       + ","
-                      + fileArray.get(i);
+                      + fileArray.get(i)
+                      + ","
+                      + (maximize ? "True" : "False");
               os.write("" + row + "\n");
             }
           }

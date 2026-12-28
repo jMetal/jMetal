@@ -136,7 +136,7 @@ It is assumed that a solution may have an attribute whose key value is ``OVERALL
         .sum();
   }
 
-.. note:: Problems precomputing these attributes must follow the jMetal sign convention: the stored overall constraint violation degree must be a negative number for infeasible solutions and 0.0 for feasible ones. This mechanism is intended for problems whose raw constraint values have non-standard semantics; an example is the `CF benchmark suite <https://github.com/jMetal/jMetal/tree/master/jmetal-problem/src/main/java/org/uma/jmetal/problem/multiobjective/cf>`_ (Xiang et al., IEEE TEVC 2021), where problems CF9-CF16 define pairs of band constraints that are violated only when both members of a pair are violated, so the violation degree is precomputed in the ``evaluate()`` method.
+.. note:: Problems precomputing these attributes must follow the jMetal sign convention: the stored overall constraint violation degree must be a negative number for infeasible solutions and 0.0 for feasible ones. This mechanism is intended for problems whose raw constraint values have non-standard semantics; an example is the `CF benchmark suite <https://github.com/jMetal/jMetal/tree/master/jmetal-problem/src/main/java/org/uma/jmetal/problem/multiobjective/cf>`_ (Zhou, Xiang and He, IEEE TEVC 2021), where problems CF9-CF16 define pairs of band constraints that are violated only when both members of a pair are violated, so the violation degree is precomputed in the ``evaluate()`` method. Their raw constraint values do not follow the sign convention either (they are positive when violated), so code that needs the violation of a solution must use ``ConstraintHandling.overallConstraintViolationDegree()`` and ``ConstraintHandling.numberOfViolatedConstraints()``, which read the precomputed attributes first, and not the values of ``constraints()``.
 
 Constraint-aware comparators
 ----------------------------
@@ -293,7 +293,7 @@ Changing the technique only requires changing that line. NSGA-II with push and p
         .setEvaluation(new SequentialEvaluationWithArchive<>(problem, archive))
         .build();
 
-On LIR-CMOP5, with 25,000 evaluations and five runs, the median IGD+ of the feasible solutions of the archive is 0.217 with this technique and 1.229 with the constrained-domination principle; on LIR-CMOP1 it is 0.147 with push and pull search, 0.171 with ``new EpsilonConstrained<>(0.2, 5.0, 0.5)`` and 0.260 with the constrained-domination principle.
+On LIR-CMOP5, with 25,000 evaluations and five runs, the median IGD+ of the feasible solutions of the archive is 0.315 with this technique and 1.226 with the constrained-domination principle; on LIR-CMOP1 it is 0.150 with push and pull search, 0.178 with ``new EpsilonConstrained<>(0.2, 5.0, 0.5)`` and 0.270 with the constrained-domination principle.
 
 Some remarks:
 
