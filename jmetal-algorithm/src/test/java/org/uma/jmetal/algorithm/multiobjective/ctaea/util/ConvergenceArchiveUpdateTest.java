@@ -110,20 +110,20 @@ class ConvergenceArchiveUpdateTest {
     }
 
     @Test
-    @DisplayName("given the closest pair, when choosing the worst, then Tchebycheff decides")
-    void givenTheClosestPair_whenChoosingTheWorst_thenTheTchebycheffValueDecides() {
-      // Arrange: q and r are in the second subregion, the most crowded one, and r is the farthest
-      // from the ideal point of the pair, (0.48, 0.5)
+    @DisplayName("given the closest pair, when updating, then the Tchebycheff value decides")
+    void givenTheClosestPair_whenUpdating_thenTheTchebycheffValueDecides() {
+      // Arrange: q and r are in the second subregion, the most crowded one, and r has the largest
+      // Tchebycheff value
       DoubleSolution p = solution(0.0, 0.0, 1.0);
       DoubleSolution q = solution(0.0, 0.48, 0.5);
-      DoubleSolution r = solution(0.0, 0.5, 0.52);
+      DoubleSolution r = solution(0.0, 0.54, 0.46);
       DoubleSolution s = solution(0.0, 1.0, 0.0);
 
       // Act
-      DoubleSolution worst = update.worstOfTheMostCrowdedSubregion(List.of(p, q, r, s));
+      List<DoubleSolution> result = update.update(List.of(), List.of(p, q, r, s));
 
       // Assert
-      assertSame(r, worst);
+      assertSameSolutions(List.of(p, q, s), result);
     }
   }
 
