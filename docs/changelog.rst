@@ -74,6 +74,17 @@ only includes the latest entries.
   - The tables of ``GenerateLatexTablesWithStatistics`` compile without errors with ``xcolor`` 3.00 and
     later (`#546 <https://github.com/jMetal/jMetal/pull/546>`_). They loaded the package with an
     option that does not exist. The tables look the same.
+  - ``GenerateFriedmanTestTables`` gives the rank 1 to the best algorithm for all the indicators
+    (`#548 <https://github.com/jMetal/jMetal/pull/548>`_). The algorithms were always sorted from the
+    lowest to the highest absolute value, so **the ranking was reversed for the indicators that are
+    better when higher, such as the hypervolume**, and nothing in the table said so. The Friedman
+    statistic of those tables is right, and their right ranking can be obtained without generating
+    them again: it is the number of algorithms plus one, minus the ranking in the table. The tables of
+    an indicator that is better when lower, but can be negative, such as the normalized hypervolume,
+    have to be generated again if any of the mean values is negative. The others do not change.
+  - ``GenerateFriedmanTestTables`` can be used without other components before it
+    (`#549 <https://github.com/jMetal/jMetal/pull/549>`_). It stopped with an exception, because it
+    counted each run as an algorithm.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the

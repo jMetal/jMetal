@@ -109,7 +109,10 @@ Changelog
   problems change. ``GDE3`` no longer stops with an exception on problems with constraints;
   the tables of ``GenerateWilcoxonTestTablesWithR`` take the best algorithm from the test instead of
   from the medians; the LaTeX tables of the experiments escape the special characters of the names
-  (``_``, ``%``, ``&``...), so LaTeX code in the name of an algorithm or a problem is printed as is.
+  (``_``, ``%``, ``&``...), so LaTeX code in the name of an algorithm or a problem is printed as is;
+  the Friedman tables of the indicators that are better when higher, such as the hypervolume, had the
+  ranking reversed, and now the best algorithm has the rank 1 for all the indicators (the right
+  ranking of an earlier table is the number of algorithms plus one, minus the ranking in the table).
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this
