@@ -58,6 +58,12 @@ only includes the latest entries.
     an exception (`#555 <https://github.com/jMetal/jMetal/pull/555>`_). ``GDE3`` stopped with that
     exception when a generation ended with exactly the population size, which is frequent on
     problems with constraints.
+  - The tables of ``GenerateWilcoxonTestTablesWithR`` take the best algorithm from the Wilcoxon test
+    (`#554 <https://github.com/jMetal/jMetal/pull/554>`_). They compared the medians, so with equal
+    medians the best algorithm was always the one of the row, and in some cases the medians pointed
+    in the opposite direction to the test. The significant differences are the same as before, and
+    the symbols only change in those cases. The R script no longer stops when a run has ``NaN`` as
+    the value of the indicator and the difference is significant.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
