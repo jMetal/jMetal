@@ -26,8 +26,8 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
  * (SBX with probability 1.0 and polynomial mutation with probability 1/n, both with distribution
  * index 20) and 100 requested weight vectors.
  *
- * <p>The thresholds of IGD+ are at least 1.5 times the worst value of 10 runs with different seeds
- * (C1-DTLZ1: 0.0162-0.0176; C3-DTLZ4: 0.0525-0.0588; MW3, 30 runs: 0.0032-0.0058).
+ * <p>The thresholds of IGD+ are at least 1.5 times the worst value of 31 runs with the seeds 1 to
+ * 31 (C1-DTLZ1: 0.0146-0.0193; C3-DTLZ4: 0.0462-0.0475; MW3: 0.0029-0.0055).
  */
 @DisplayName("Integration tests for class CTAEA")
 class CTAEAIT {
