@@ -91,22 +91,40 @@ class ConvergenceArchiveUpdateTest {
     }
 
     @Test
-    @DisplayName("given equal objective vectors, when updating, then zero distances are ignored")
-    void givenEqualObjectiveVectors_whenUpdating_thenTheirZeroDistanceIsIgnored() {
-      // Arrange: a and aCopy are at distance zero, so b, the closest one to them, is removed
-      // first; then only a and aCopy share the crowded subregion, all their distances are
-      // ignored, and the first one is removed
+    @DisplayName("given equal objective vectors, when updating, then one of them is removed first")
+    void givenEqualObjectiveVectors_whenUpdating_thenOneOfThemIsRemovedFirst() {
+      // Arrange: a, aCopy and b share the crowded subregion. The nearest neighbour of a is aCopy,
+      // at distance zero, so one of them is removed. If the zero distances were ignored, as in
+      // PlatEMO, b, whose Tchebycheff value is larger, would be removed instead
       DoubleSolution a = solution(0.0, 0.0, 1.0);
       DoubleSolution aCopy = solution(0.0, 0.0, 1.0);
       DoubleSolution b = solution(0.0, 0.05, 0.95);
-      DoubleSolution c = solution(0.0, 0.5, 0.5);
-      DoubleSolution d = solution(0.0, 1.0, 0.0);
+      DoubleSolution c = solution(0.0, 1.0, 0.0);
 
       // Act
-      List<DoubleSolution> result = update.update(List.of(), List.of(a, aCopy, b, c, d));
+      List<DoubleSolution> result = update.update(List.of(), List.of(a, aCopy, b, c));
 
       // Assert
-      assertSameSolutions(List.of(aCopy, c, d), result);
+      assertSameSolutions(List.of(aCopy, b, c), result);
+    }
+
+    @Test
+    @DisplayName("given a distant solution, when updating, then the objectives are not normalized")
+    void givenADistantSolution_whenUpdating_thenTheObjectivesAreNotNormalized() {
+      // Arrange: the most crowded subregion is the second one, with q and r, and q has the largest
+      // Tchebycheff value. If the objectives were normalized, the second objective of distant, 100,
+      // would move q, r and s to the third subregion, where the closest solutions are r and s, and
+      // r would be removed
+      DoubleSolution distant = solution(0.0, 0.0, 100.0);
+      DoubleSolution q = solution(0.0, 0.4, 0.9);
+      DoubleSolution r = solution(0.0, 0.7, 0.35);
+      DoubleSolution s = solution(0.0, 0.8, 0.1);
+
+      // Act
+      List<DoubleSolution> result = update.update(List.of(distant, q), List.of(r, s));
+
+      // Assert
+      assertSameSolutions(List.of(distant, r, s), result);
     }
 
     @Test

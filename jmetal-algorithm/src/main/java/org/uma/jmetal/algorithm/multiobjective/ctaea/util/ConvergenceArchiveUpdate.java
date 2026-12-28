@@ -8,34 +8,35 @@ import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
 
 /**
- * Update of the convergence archive (CA) of C-TAEA. It follows the {@code UpdateCA} function of
- * PlatEMO, except in the ideal point of the truncation, which is the one of the paper. The
- * candidates are the current CA and the offspring, and the new CA has as many solutions as weight
- * vectors (N):
+ * Update of the convergence archive (CA) of C-TAEA (Algorithm 2 of the paper). The candidates are
+ * the current CA and the offspring, and the new CA has as many solutions as weight vectors (N):
  *
  * <ul>
  *   <li>If exactly N candidates are feasible, they are the new CA.
  *   <li>If more than N candidates are feasible, the fronts of their non-dominated sorting (on the
- *       objectives) are added until there are at least N solutions, and then one solution is
- *       removed at a time until N remain: the objectives of the remaining solutions are
- *       normalized with their ideal and nadir points, the solutions are associated with the
- *       subregions on the normalized objectives, and in the most crowded subregion (the first one
- *       in case of a tie) the solutions at the smallest Euclidean distance from another one (on
- *       the raw objectives, ignoring zero distances) are the candidates to be removed; among
- *       them, the one with the largest Tchebycheff value is removed, computed with the weight
- *       vector of its subregion (associated on the raw objectives) and the ideal point of the
- *       accumulated fronts before the first removal.
+ *       objectives) are added until there are at least N solutions, which are associated with the
+ *       subregions of the weight vectors. Then one solution is removed at a time until N remain. It
+ *       is one of the most crowded subregion (the first one in case of a tie): among the solutions
+ *       of the subregion with the smallest Euclidean distance to their nearest neighbour in it, the
+ *       one with the largest Tchebycheff value, computed with the weight vector of the subregion
+ *       and the ideal point of the accumulated fronts. The distance between two solutions with the
+ *       same objectives is zero, so one of them is removed before the solutions that are at a
+ *       distance from the others.
  *   <li>If fewer than N candidates are feasible, all of them are kept, and the infeasible ones
  *       are sorted by non-dominated sorting on two values to minimize: the constraint violation
- *       and the Tchebycheff value, computed with the weight vector of its subregion (associated
- *       on the raw objectives) and the ideal point of the infeasible solutions. The fronts are
- *       added until there are at least N solutions, and the solutions of the last front with the
- *       largest constraint violation are removed (the first ones in case of a tie).
+ *       and the Tchebycheff value, computed with the weight vector of its subregion and the ideal
+ *       point of the infeasible solutions. The fronts are added until there are at least N
+ *       solutions, and the solutions of the last front with the largest constraint violation are
+ *       removed (the first ones in case of a tie).
  * </ul>
  *
- * <p>Solutions are compared by identity, never with {@code equals}. Unlike the {@code setdiff}
- * function of MATLAB, which also sorts the set, the order of the candidates is kept; it only
- * matters to break ties.
+ * <p>The solutions are associated with the subregions on their objectives without normalization, as
+ * in the code of the authors, although the paper normalizes them (Eq. 8). PlatEMO normalizes them
+ * in the truncation of the feasible solutions, and ignores the zero distances. {@link
+ * org.uma.jmetal.algorithm.multiobjective.ctaea.CTAEA} explains the reasons and the consequences.
+ *
+ * <p>Solutions are compared by identity, never with {@code equals}, and the order of the candidates
+ * is kept; it only matters to break ties.
  *
  * @param <S> the type of the solutions
  */
@@ -90,76 +91,83 @@ public class ConvergenceArchiveUpdate<S extends Solution<?>> {
         NonDominatedSorting.frontNumbers(SolutionListUtils.getMatrixWithObjectiveValues(feasible));
     List<S> selected = new ArrayList<>();
     addFrontsUntilFull(feasible, fronts, selected);
-    double[] idealPoint =
-        Subregions.idealPoint(SolutionListUtils.getMatrixWithObjectiveValues(selected));
-    while (selected.size() > weights.length) {
-      removeByIdentity(selected, worstOfTheMostCrowdedSubregion(selected, idealPoint));
-    }
-    return selected;
+    return selected.size() > weights.length ? truncate(selected) : selected;
   }
 
   /**
-   * Returns the solution that the truncation of a set of feasible solutions removes.
-   *
-   * @param solutions the solutions that remain
-   * @param idealPoint the ideal point of the Tchebycheff function
+   * Removes solutions one at a time, always from the most crowded subregion, until there are as
+   * many as weight vectors. The solutions do not move between subregions, so they are associated
+   * only once.
    */
-  private S worstOfTheMostCrowdedSubregion(List<S> solutions, double[] idealPoint) {
+  private List<S> truncate(List<S> solutions) {
     double[][] objectives = SolutionListUtils.getMatrixWithObjectiveValues(solutions);
-    int[] regions = Subregions.associate(normalize(objectives), weights);
+    int[] regions = Subregions.associate(objectives, weights);
+    double[] tchebycheff = Subregions.tchebycheffInOwnSubregion(objectives, weights);
 
-    int[] counter = new int[weights.length];
-    for (int region : regions) {
-      counter[region]++;
+    List<List<Integer>> subregions = new ArrayList<>(weights.length);
+    for (int region = 0; region < weights.length; region++) {
+      subregions.add(new ArrayList<>());
     }
-    int mostCrowded = 0;
-    for (int i = 1; i < counter.length; i++) {
-      if (counter[i] > counter[mostCrowded]) {
-        mostCrowded = i;
-      }
+    for (int i = 0; i < regions.length; i++) {
+      subregions.get(regions[i]).add(i);
     }
 
-    List<S> crowded = new ArrayList<>();
-    for (int i = 0; i < solutions.size(); i++) {
-      if (regions[i] == mostCrowded) {
-        crowded.add(solutions.get(i));
-      }
-    }
-
-    List<S> closest = closestSolutions(crowded);
-    double[] tchebycheff =
-        Subregions.tchebycheffInOwnSubregion(
-            SolutionListUtils.getMatrixWithObjectiveValues(closest), weights, idealPoint);
-    return closest.get(Subregions.indexOfMaximum(tchebycheff));
-  }
-
-  /**
-   * Returns the solutions at the minimum distance, with repetitions, in the order of MATLAB's
-   * {@code find} on the distance matrix (column by column). Zero distances (equal objective
-   * vectors and the diagonal) are ignored; if all of them are zero, every pair is returned.
-   */
-  private List<S> closestSolutions(List<S> solutions) {
-    double[][] objectives = SolutionListUtils.getMatrixWithObjectiveValues(solutions);
-    int n = solutions.size();
-    double[][] distance = new double[n][n];
-    double minimum = Double.POSITIVE_INFINITY;
-    for (int i = 0; i < n; i++) {
-      for (int j = 0; j < n; j++) {
-        double value = euclideanDistance(objectives[i], objectives[j]);
-        distance[i][j] = value == 0.0 ? Double.POSITIVE_INFINITY : value;
-        minimum = Math.min(minimum, distance[i][j]);
-      }
-    }
-
-    List<S> closest = new ArrayList<>();
-    for (int j = 0; j < n; j++) {
-      for (int i = 0; i < n; i++) {
-        if (distance[i][j] == minimum) {
-          closest.add(solutions.get(i));
+    boolean[] removed = new boolean[solutions.size()];
+    for (int size = solutions.size(); size > weights.length; size--) {
+      List<Integer> mostCrowded = subregions.get(0);
+      for (List<Integer> subregion : subregions) {
+        if (subregion.size() > mostCrowded.size()) {
+          mostCrowded = subregion;
         }
       }
+      Integer worst = worstSolution(mostCrowded, objectives, tchebycheff);
+      mostCrowded.remove(worst);
+      removed[worst] = true;
     }
-    return closest;
+
+    List<S> remaining = new ArrayList<>(weights.length);
+    for (int i = 0; i < removed.length; i++) {
+      if (!removed[i]) {
+        remaining.add(solutions.get(i));
+      }
+    }
+    return remaining;
+  }
+
+  /**
+   * Returns the solution of a subregion that the truncation removes: among those with the smallest
+   * distance to their nearest neighbour in the subregion, the one with the largest Tchebycheff
+   * value.
+   *
+   * @param subregion the indexes of the solutions of the subregion (at least two)
+   * @param objectives the objectives of all the solutions
+   * @param tchebycheff the Tchebycheff values of all the solutions
+   */
+  private static Integer worstSolution(
+      List<Integer> subregion, double[][] objectives, double[] tchebycheff) {
+    Integer worst = subregion.get(0);
+    double smallestDistance = distanceToNearestNeighbour(worst, subregion, objectives);
+    for (Integer candidate : subregion.subList(1, subregion.size())) {
+      double distance = distanceToNearestNeighbour(candidate, subregion, objectives);
+      if (distance < smallestDistance
+          || (distance == smallestDistance && tchebycheff[candidate] > tchebycheff[worst])) {
+        worst = candidate;
+        smallestDistance = distance;
+      }
+    }
+    return worst;
+  }
+
+  /** The distance is zero if another solution of the subregion has the same objectives. */
+  private static double distanceToNearestNeighbour(
+      int solution, List<Integer> subregion, double[][] objectives) {
+    double smallest = Double.POSITIVE_INFINITY;
+    for (int other : subregion) {
+      if (other != solution) {
+        smallest = Math.min(smallest, euclideanDistance(objectives[solution], objectives[other]));
+      }
+    }
+    return smallest;
   }
 
   private List<S> completeWithInfeasible(List<S> feasible, List<S> infeasible) {
@@ -215,20 +223,6 @@ public class ConvergenceArchiveUpdate<S extends Solution<?>> {
       }
     }
     return front;
-  }
-
-  /** Normalizes the objectives with their ideal and nadir points, as PlatEMO (no safeguard). */
-  private static double[][] normalize(double[][] objectives) {
-    double[] ideal = Subregions.idealPoint(objectives);
-    double[] nadir = Subregions.nadirPoint(objectives);
-    double[][] normalized = new double[objectives.length][];
-    for (int i = 0; i < objectives.length; i++) {
-      normalized[i] = new double[ideal.length];
-      for (int j = 0; j < ideal.length; j++) {
-        normalized[i][j] = (objectives[i][j] - ideal[j]) / (nadir[j] - ideal[j]);
-      }
-    }
-    return normalized;
   }
 
   private static double euclideanDistance(double[] a, double[] b) {
