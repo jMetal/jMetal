@@ -63,6 +63,29 @@ class OXDCrossoverTest {
     }
 
     @Test
+    @DisplayName("given every possible segment, when crossing, then the offspring are those of the"
+        + " order crossover")
+    void givenEveryPossibleSegment_whenCrossing_thenOffspringAreThoseOfTheOrderCrossover() {
+      for (int first = 0; first < GENES_1.size() - 1; first++) {
+        for (int last = first + 1; last < GENES_1.size(); last++) {
+          // Arrange
+          var crossover = crossoverWithCuttingPoints(1.0, first, last);
+
+          // Act
+          var offspring = crossover.execute(List.of(parent(GENES_1), parent(GENES_2)));
+
+          // Assert
+          assertThat(offspring.get(0).variables())
+              .as("first offspring, segment %d-%d", first, last)
+              .isEqualTo(orderCrossover(GENES_2, GENES_1, first, last));
+          assertThat(offspring.get(1).variables())
+              .as("second offspring, segment %d-%d", first, last)
+              .isEqualTo(orderCrossover(GENES_1, GENES_2, first, last));
+        }
+      }
+    }
+
+    @Test
     @DisplayName("given two different parents, when crossing, then the offspring are not copies of"
         + " the parents")
     void givenTwoDifferentParents_whenCrossing_thenOffspringAreNotCopiesOfTheParents() {
@@ -158,6 +181,26 @@ class OXDCrossoverTest {
         }
       }
     }
+  }
+
+  /** The segment comes from a parent and the rest, from the second cutting point, from the other */
+  private static List<Integer> orderCrossover(
+      List<Integer> segmentParent, List<Integer> otherParent, int first, int last) {
+    int length = segmentParent.size();
+    Integer[] child = new Integer[length];
+    for (int i = first; i <= last; i++) {
+      child[i] = segmentParent.get(i);
+    }
+    List<Integer> segment = segmentParent.subList(first, last + 1);
+    int position = last + 1;
+    for (int i = 1; i <= length; i++) {
+      Integer value = otherParent.get((last + i) % length);
+      if (!segment.contains(value)) {
+        child[position % length] = value;
+        position++;
+      }
+    }
+    return List.of(child);
   }
 
   private static OXDCrossover crossoverWithCuttingPoints(
