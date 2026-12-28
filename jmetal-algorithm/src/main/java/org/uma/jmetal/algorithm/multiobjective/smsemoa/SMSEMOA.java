@@ -9,8 +9,11 @@ import org.uma.jmetal.operator.mutation.MutationOperator;
 import org.uma.jmetal.operator.selection.SelectionOperator;
 import org.uma.jmetal.problem.Problem;
 import org.uma.jmetal.solution.Solution;
+import org.uma.jmetal.util.comparator.dominanceComparator.impl.DefaultDominanceComparator;
+import org.uma.jmetal.util.comparator.dominanceComparator.impl.DominanceWithConstraintsComparator;
 import org.uma.jmetal.util.legacy.qualityindicator.impl.hypervolume.Hypervolume;
 import org.uma.jmetal.util.ranking.Ranking;
+import org.uma.jmetal.util.ranking.impl.FastNonDominatedSortRanking;
 import org.uma.jmetal.util.ranking.impl.MergeNonDominatedSortRanking;
 
 /**
@@ -94,7 +97,7 @@ public class SMSEMOA<S extends Solution<?>> extends AbstractGeneticAlgorithm<S, 
     jointPopulation.addAll(population);
     jointPopulation.addAll(offspringPopulation);
 
-    Ranking<S> ranking = new MergeNonDominatedSortRanking<>();
+    Ranking<S> ranking = createRanking();
     ranking.compute(jointPopulation) ;
 
     List<S> lastSubfront = ranking.getSubFront(ranking.getNumberOfSubFronts()-1) ;
@@ -113,6 +116,21 @@ public class SMSEMOA<S extends Solution<?>> extends AbstractGeneticAlgorithm<S, 
     }
 
     return resultPopulation ;
+  }
+
+  /**
+   * {@link MergeNonDominatedSortRanking} is faster, but it only compares the objectives, so it is
+   * used when the dominance comparator is plain Pareto dominance on the solutions of the problem.
+   */
+  private Ranking<S> createRanking() {
+    boolean isParetoDominance =
+        dominanceComparator instanceof DefaultDominanceComparator
+            || (dominanceComparator instanceof DominanceWithConstraintsComparator
+                && getProblem().numberOfConstraints() == 0);
+
+    return isParetoDominance
+        ? new MergeNonDominatedSortRanking<>()
+        : new FastNonDominatedSortRanking<>(dominanceComparator);
   }
 
   @Override public List<S> result() {
