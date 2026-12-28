@@ -100,9 +100,9 @@ only includes the latest entries.
     algorithms that use it, such as those configured with the ``insert`` option of ``jmetal-auto``,
     change, also with a fixed seed.
   - ``IntegerSimpleRandomMutation`` generates all the values between the bounds, both included, with the
-    same probability (`#542 <https://github.com/jMetal/jMetal/pull/542>`_). It never generated the
-    upper bound, nor the lower one if it was negative and, in ranges with both signs, zero came up
-    twice as often as the other values. The results of the algorithms that use it change, also with a
+    same probability (`#542 <https://github.com/jMetal/jMetal/pull/542>`_). It truncated the
+    values towards zero, so it never generated a positive upper bound nor a negative lower one, and in
+    ranges with both signs zero came up twice as often as the other values. The results of the algorithms that use it change, also with a
     fixed seed.
   - ``NonUniformMutation`` does not change the solution after its maximum number of iterations
     (`#539 <https://github.com/jMetal/jMetal/pull/539>`_). It wrote ``NaN`` into the variables, e.g. in
