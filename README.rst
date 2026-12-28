@@ -92,6 +92,12 @@ Install dependencies and run::
 Changelog
 ---------
 
+* [12/27/2026] CF9-CF16 store their constraints in the sign convention of jMetal, one value per
+  constrained angle as the paper defines them, and no longer precompute their violation. Their
+  feasible regions and violation degrees do not change, but their numbers of constraints and of
+  violated constraints do, so results obtained on them in earlier versions with techniques that use
+  those numbers or the value of each constraint are not comparable.
+
 * [12/16/2026] PREA (promising-region based EMO algorithm, Yuan et al., IEEE TEVC 25(1), 2021), a
   many-objective algorithm that does not use reference points, in the component-based package
   (``PREABuilder``). ``PREAReplicationStudy``, in the examples, runs it against RVEA and NSGA-III with
