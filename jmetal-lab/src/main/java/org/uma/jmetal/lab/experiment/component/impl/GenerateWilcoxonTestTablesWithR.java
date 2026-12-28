@@ -7,6 +7,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.uma.jmetal.lab.experiment.Experiment;
 import org.uma.jmetal.lab.experiment.component.ExperimentComponent;
+import org.uma.jmetal.lab.experiment.util.LatexText;
 import org.uma.jmetal.lab.experiment.util.ExperimentProblem;
 import org.uma.jmetal.qualityindicator.QualityIndicator;
 import org.uma.jmetal.solution.Solution;
@@ -100,13 +101,13 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
     // Write function latexTableHeader
     latexTableCaption = "  write(\"\\\\caption{\", \"" + latexFileName + APPEND_STRING +
         "  write(problem, \"" + latexFileName + APPEND_STRING +
-        "  write(\"." + indicator.name() + ".}\", \"" + latexFileName + APPEND_STRING;
+        "  write(\"." + escapeInR(indicator.name()) + ".}\", \"" + latexFileName + APPEND_STRING;
     latexTableLabel = "  write(\"\\\\label{Table:\", \"" + latexFileName + APPEND_STRING +
-        "  write(problem, \"" + latexFileName + "\", append=TRUE)" + "\n" +
+        "  write(label, \"" + latexFileName + "\", append=TRUE)" + "\n" +
         "  write(\"." + indicator.name() + ".}\", \"" + latexFileName + APPEND_STRING;
 
     // Generate function latexTableHeader()
-    String output = "latexTableHeader <- function(problem, tabularString, latexTableFirstLine) {" + "\n" +
+    String output = "latexTableHeader <- function(problem, label, tabularString, latexTableFirstLine) {" + "\n" +
         "  write(\"\\\\begin{table}\", \"" + latexFileName + APPEND_STRING +
         latexTableCaption + "\n" +
         latexTableLabel + "\n" +
@@ -210,6 +211,11 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
     }
   }
 
+  /** The LaTeX code that prints a text, to be included in a string of R */
+  private static String escapeInR(String text) {
+    return LatexText.escape(text).replace("\\", "\\\\");
+  }
+
   private void printGenerateMainScript(QualityIndicator indicator, String rFileName, String latexFileName) throws IOException {
     try(FileWriter os = new FileWriter(rFileName, true)){
 
@@ -219,6 +225,7 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
 
     String problemList = "problemList <-c(";
     String algorithmList = "algorithmList <-c(";
+    String algorithmNames = "algorithmNames <-c(";
 
     for (int i = 0; i < (experiment.getProblemList().size() - 1); i++) {
       problemList += "\"" + experiment.getProblemList().get(i).getTag() + "\", ";
@@ -227,8 +234,10 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
 
     for (int i = 0; i < (experiment.getAlgorithmList().size() - 1); i++) {
       algorithmList += "\"" + experiment.getAlgorithmList().get(i).getAlgorithmTag() + "\", ";
+      algorithmNames += "\"" + escapeInR(experiment.getAlgorithmList().get(i).getAlgorithmTag()) + "\", ";
     }
     algorithmList += "\"" + experiment.getAlgorithmList().get(experiment.getAlgorithmList().size() - 1).getAlgorithmTag() + "\") ";
+    algorithmNames += "\"" + escapeInR(experiment.getAlgorithmList().get(experiment.getAlgorithmList().size() - 1).getAlgorithmTag()) + "\") ";
 
     String latexTabularAlignment = "l";
     for (int i = 1; i < experiment.getAlgorithmList().size(); i++) {
@@ -240,7 +249,7 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
 
     for (int i = 1; i < experiment.getAlgorithmList().size(); i++) {
       latexTabularAlignment += "c";
-      latexTableFirstLine += " & " + experiment.getAlgorithmList().get(i).getAlgorithmTag();
+      latexTableFirstLine += " & " + escapeInR(experiment.getAlgorithmList().get(i).getAlgorithmTag());
     }
     latexTableFirstLine += "\\\\\\\\ \"";
 
@@ -250,6 +259,7 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
     output = "# Constants" + "\n" +
         problemList + "\n" +
         algorithmList + "\n" +
+        algorithmNames + "\n" +
         tabularString + "\n" +
         tableFirstLine + "\n" +
         "indicator<-\"" + indicator.name() + "\"";
@@ -261,15 +271,18 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
 
     // Generate full table
     problemList = "";
+    String problemLabel = "";
     for (ExperimentProblem<?> problem : experiment.getProblemList()) {
-      problemList += problem.getTag() + " ";
+      problemList += escapeInR(problem.getTag()) + " ";
+      // A label is not printed, but it cannot have these characters
+      problemLabel += problem.getTag().replaceAll("[#%{}\\\\]", "") + " ";
     }
     // The tabular environment and the latexTableFirstLine encodings.variable must be redefined
     latexTabularAlignment = "| l | ";
     latexTableFirstLine = "\\\\hline \\\\multicolumn{1}{|c|}{}";
     for (int i = 1; i < experiment.getAlgorithmList().size(); i++) {
       latexTabularAlignment += StringUtils.repeat("c", experiment.getProblemList().size());
-      latexTableFirstLine += " & \\\\multicolumn{" + experiment.getProblemList().size() + "}{c|}{" + experiment.getAlgorithmList().get(i).getAlgorithmTag()+"}";
+      latexTableFirstLine += " & \\\\multicolumn{" + experiment.getProblemList().size() + "}{c|}{" + escapeInR(experiment.getAlgorithmList().get(i).getAlgorithmTag())+"}";
       latexTabularAlignment += " | " ;
     }
     latexTableFirstLine += " \\\\\\\\";
@@ -283,11 +296,11 @@ public class GenerateWilcoxonTestTablesWithR<Result extends List<? extends Solut
     os.write(output + "\n" + "\n");
 
     output = "# Step 3. Problem loop " + "\n" +
-        "latexTableHeader(\"" + problemList + "\", tabularString, latexTableFirstLine)" + "\n\n" +
+        "latexTableHeader(\"" + problemList + "\", \"" + problemLabel + "\", tabularString, latexTableFirstLine)" + "\n\n" +
         "indx = 0" + "\n" +
         "for (i in algorithmList) {" + "\n" +
         "  if (i != \"" +  experiment.getAlgorithmList().get(experiment.getAlgorithmList().size() - 1).getAlgorithmTag()+ "\") {" + "\n" +
-        "    write(i , \"" + latexFileName + APPEND_STRING +
+        "    write(algorithmNames[indx + 1], \"" + latexFileName + APPEND_STRING +
         "    write(\" & \", \"" + latexFileName + APPEND_STRING + "\n" +
         "    jndx = 0" + "\n" +
         "    for (j in algorithmList) {" + "\n" +

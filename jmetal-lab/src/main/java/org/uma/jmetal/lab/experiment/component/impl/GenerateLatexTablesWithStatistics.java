@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.uma.jmetal.lab.experiment.Experiment;
 import org.uma.jmetal.lab.experiment.component.ExperimentComponent;
+import org.uma.jmetal.lab.experiment.util.LatexText;
 import org.uma.jmetal.util.JMetalLogger;
 
 /**
@@ -184,7 +185,7 @@ public class GenerateLatexTablesWithStatistics implements ExperimentComponent {
   void printHeaderLatexCommands(String fileName) throws IOException {
     try(FileWriter os = new FileWriter(fileName, false)){
     os.write("\\documentclass{article}" + "\n");
-    os.write("\\title{" + experiment.getExperimentName() + "}" + "\n");
+    os.write("\\title{" + LatexText.escape(experiment.getExperimentName()) + "}" + "\n");
     os.write("\\usepackage{colortbl}" + "\n");
     os.write("\\usepackage[table*]{xcolor}" + "\n");
     os.write("\\xdefinecolor{gray95}{gray}{0.65}" + "\n");
@@ -207,7 +208,7 @@ public class GenerateLatexTablesWithStatistics implements ExperimentComponent {
     try(FileWriter os = new FileWriter(latexFile, true)){
     os.write("\n");
     os.write("\\begin{table}" + "\n");
-    os.write("\\caption{" + experiment.getIndicatorList().get(indicatorIndex).name() + ". " + caption + "}" + "\n");
+    os.write("\\caption{" + LatexText.escape(experiment.getIndicatorList().get(indicatorIndex).name()) + ". " + caption + "}" + "\n");
     os.write("\\label{table: " + experiment.getIndicatorList().get(indicatorIndex).name() + "}" + "\n");
     os.write("\\centering" + "\n");
     os.write("\\begin{scriptsize}" + "\n");
@@ -223,9 +224,9 @@ public class GenerateLatexTablesWithStatistics implements ExperimentComponent {
       if (i == -1) {
         os.write(" & ");
       } else if (i == (experiment.getAlgorithmList().size() - 1)) {
-        os.write(" " + experiment.getAlgorithmList().get(i).getAlgorithmTag() + "\\\\" + "\n");
+        os.write(" " + LatexText.escape(experiment.getAlgorithmList().get(i).getAlgorithmTag()) + "\\\\" + "\n");
       } else {
-        os.write("" + experiment.getAlgorithmList().get(i).getAlgorithmTag() + " & ");
+        os.write("" + LatexText.escape(experiment.getAlgorithmList().get(i).getAlgorithmTag()) + " & ");
       }
     }
     os.write("\\hline \n");
@@ -290,7 +291,7 @@ public class GenerateLatexTablesWithStatistics implements ExperimentComponent {
         }
       }
 
-      os.write(experiment.getProblemList().get(i).getTag().replace("_", "\\_") + " & ");
+      os.write(LatexText.escape(experiment.getProblemList().get(i).getTag()) + " & ");
       for (int j = 0; j < (experiment.getAlgorithmList().size() - 1); j++) {
         if (j == bestIndex) {
           os.write("\\cellcolor{gray95}");
