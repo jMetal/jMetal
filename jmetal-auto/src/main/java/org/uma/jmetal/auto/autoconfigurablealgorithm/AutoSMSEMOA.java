@@ -297,8 +297,9 @@ public class AutoSMSEMOA implements AutoConfigurableAlgorithm {
       }
     }
 
+    EvolutionaryAlgorithm<DoubleSolution> algorithm;
     if (algorithmResultParameter.value().equals("externalArchive")) {
-      return new EvolutionaryAlgorithmWithArchive(
+      algorithm = new EvolutionaryAlgorithmWithArchive(
           "SMS-EMOA",
           initialSolutionsCreation,
           evaluation,
@@ -308,7 +309,7 @@ public class AutoSMSEMOA implements AutoConfigurableAlgorithm {
           replacement,
           archive);
     } else {
-      return new EvolutionaryAlgorithm<>(
+      algorithm = new EvolutionaryAlgorithm<>(
           "SMS-EMOA",
           initialSolutionsCreation,
           evaluation,
@@ -317,6 +318,9 @@ public class AutoSMSEMOA implements AutoConfigurableAlgorithm {
           variation,
           replacement);
     }
+    mutationParameter.updateIterationsWith(algorithm, populationSizeParameter.value());
+
+    return algorithm;
   }
 
   public static void print(List<Parameter<?>> parameterList) {

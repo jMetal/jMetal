@@ -261,7 +261,10 @@ public class AutoAGEMOEA implements AutoConfigurableAlgorithm {
       builder.setSelection(selection);
     }
 
-    return builder.build();
+    EvolutionaryAlgorithm<DoubleSolution> algorithm = builder.build();
+    mutationParameter.updateIterationsWith(algorithm, populationSizeParameter.value());
+
+    return algorithm;
   }
 
   private AGEMOEAEnvironmentalSelection<DoubleSolution> environmentalSelection(

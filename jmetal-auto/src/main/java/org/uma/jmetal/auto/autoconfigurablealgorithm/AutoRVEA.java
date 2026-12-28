@@ -358,8 +358,9 @@ public class AutoRVEA implements AutoConfigurableAlgorithm {
       }
     }
 
+    EvolutionaryAlgorithm<DoubleSolution> algorithm;
     if (algorithmResultParameter.value().equals("externalArchive")) {
-      return new EvolutionaryAlgorithmWithArchive(
+      algorithm = new EvolutionaryAlgorithmWithArchive(
           name,
           initialSolutionsCreation,
           evaluation,
@@ -369,7 +370,7 @@ public class AutoRVEA implements AutoConfigurableAlgorithm {
           replacement,
           archive);
     } else {
-      return new EvolutionaryAlgorithm<>(
+      algorithm = new EvolutionaryAlgorithm<>(
           name,
           initialSolutionsCreation,
           evaluation,
@@ -378,6 +379,9 @@ public class AutoRVEA implements AutoConfigurableAlgorithm {
           variation,
           replacement);
     }
+    mutationParameter.updateIterationsWith(algorithm, populationSize);
+
+    return algorithm;
   }
 
   /**

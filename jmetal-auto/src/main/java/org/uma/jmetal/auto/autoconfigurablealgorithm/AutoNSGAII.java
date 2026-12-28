@@ -299,8 +299,9 @@ public class AutoNSGAII implements AutoConfigurableAlgorithm {
       }
     }
 
+    EvolutionaryAlgorithm<DoubleSolution> algorithm;
     if (algorithmResultParameter.value().equals("externalArchive")) {
-      return new EvolutionaryAlgorithmWithArchive(
+      algorithm = new EvolutionaryAlgorithmWithArchive(
           "NSGA-II",
           initialSolutionsCreation,
           evaluation,
@@ -310,7 +311,7 @@ public class AutoNSGAII implements AutoConfigurableAlgorithm {
           replacement,
           archive);
     } else {
-      return new EvolutionaryAlgorithm<>(
+      algorithm = new EvolutionaryAlgorithm<>(
           "NSGA-II",
           initialSolutionsCreation,
           evaluation,
@@ -319,6 +320,9 @@ public class AutoNSGAII implements AutoConfigurableAlgorithm {
           variation,
           replacement);
     }
+    mutationParameter.updateIterationsWith(algorithm, populationSizeParameter.value());
+
+    return algorithm;
   }
 
   public static void print(List<Parameter<?>> parameterList) {

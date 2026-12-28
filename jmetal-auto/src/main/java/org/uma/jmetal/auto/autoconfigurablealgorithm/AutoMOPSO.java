@@ -393,8 +393,9 @@ public class AutoMOPSO implements AutoConfigurableAlgorithm {
       }
     }
 
+    ParticleSwarmOptimizationAlgorithm algorithm;
     if (algorithmResultParameter.value().equals("unboundedArchive")) {
-      return new ParticleSwarmOptimizationAlgorithmWithArchive("MOPSO",
+      algorithm = new ParticleSwarmOptimizationAlgorithmWithArchive("MOPSO",
           swarmInitialization,
           evaluation,
           termination,
@@ -411,7 +412,7 @@ public class AutoMOPSO implements AutoConfigurableAlgorithm {
           leaderArchive,
           unboundedArchive);
     } else {
-      return new ParticleSwarmOptimizationAlgorithm("MOPSO",
+      algorithm = new ParticleSwarmOptimizationAlgorithm("MOPSO",
           swarmInitialization,
           evaluation,
           termination,
@@ -427,6 +428,9 @@ public class AutoMOPSO implements AutoConfigurableAlgorithm {
           globalBestSelection,
           leaderArchive);
     }
+    mutationParameter.updateIterationsWith(algorithm, swarmSizeParameter.value());
+
+    return algorithm;
   }
 
   public static void print(List<Parameter<?>> parameterList) {

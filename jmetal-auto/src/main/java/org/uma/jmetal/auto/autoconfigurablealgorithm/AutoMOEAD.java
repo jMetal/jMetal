@@ -362,8 +362,9 @@ public class AutoMOEAD implements AutoConfigurableAlgorithm {
       }
     }
 
+    EvolutionaryAlgorithm<DoubleSolution> algorithm;
     if (algorithmResultParameter.value().equals("externalArchive")) {
-      return new EvolutionaryAlgorithmWithArchive(
+      algorithm = new EvolutionaryAlgorithmWithArchive(
           "MOEAD",
           initialSolutionsCreation,
           evaluation,
@@ -373,7 +374,7 @@ public class AutoMOEAD implements AutoConfigurableAlgorithm {
           replacement,
           archive) ;
     } else {
-      return new EvolutionaryAlgorithm<>(
+      algorithm = new EvolutionaryAlgorithm<>(
           "MOEAD",
           initialSolutionsCreation,
           evaluation,
@@ -382,6 +383,9 @@ public class AutoMOEAD implements AutoConfigurableAlgorithm {
           variation,
           replacement);
     }
+    mutationParameter.updateIterationsWith(algorithm, populationSizeParameter.value());
+
+    return algorithm;
   }
 
   public static void print(List<Parameter<?>> parameterList) {
