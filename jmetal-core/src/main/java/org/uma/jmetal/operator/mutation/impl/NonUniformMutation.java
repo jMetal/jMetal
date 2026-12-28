@@ -137,9 +137,9 @@ public class NonUniformMutation implements MutationOperator<DoubleSolution> {
     it = currentIteration;
     maxIt = maxIterations;
 
-    return (y * (1.0 -
-        Math.pow(rand,
-            Math.pow((1.0 - it / (double) maxIt), bMutationParameter)
-        )));
+    // From the last iteration on, the mutation has no strength. Beyond it, the power would be NaN
+    double remaining = Math.max(0.0, 1.0 - it / (double) maxIt);
+
+    return (y * (1.0 - Math.pow(rand, Math.pow(remaining, bMutationParameter))));
   }
 }

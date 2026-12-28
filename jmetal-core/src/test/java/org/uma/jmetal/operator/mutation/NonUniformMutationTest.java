@@ -1,5 +1,6 @@
 package org.uma.jmetal.operator.mutation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -50,5 +51,21 @@ public class NonUniformMutationTest {
         .execute(solution);
         assertTrue(defaultUses[0] == 0, "Default random generator used");
         assertTrue(customUses[0] > 0, "No use of the custom generator");
+  }
+
+  @Test
+  public void shouldTheMutationLeaveTheSolutionUnchangedFromTheLastIterationOn() {
+    List<Bounds<Double>> bounds = Arrays.asList(Bounds.create(0.0, 1.0), Bounds.create(0.0, 1.0));
+    NonUniformMutation mutation = new NonUniformMutation(1.0, 0.5, 10);
+
+    for (int iteration : new int[] {10, 11, 100}) {
+      DoubleSolution solution = new DefaultDoubleSolution(bounds, 2, 0);
+      List<Double> variables = List.copyOf(solution.variables());
+
+      mutation.setCurrentIteration(iteration);
+      mutation.execute(solution);
+
+      assertEquals(variables, solution.variables(), "Iteration " + iteration);
+    }
   }
 }
