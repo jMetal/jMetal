@@ -283,7 +283,8 @@ public class DMOPSOBuilder implements AlgorithmBuilder<DMOPSO> {
             functionType,
             dataDirectory,
             maxAge,
-            name);
+            name,
+            evaluator);
 
     return algorithm;
   }

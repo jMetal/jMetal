@@ -84,6 +84,20 @@ public class DMOPSO implements Algorithm<List<DoubleSolution>> {
                 double r2Min, double r2Max, double c1Min, double c1Max, double c2Min, double c2Max,
                 double weightMin, double weightMax, double changeVelocity1, double changeVelocity2,
                 FunctionType functionType, String dataDirectory, int maxAge, String name) {
+      this(problem, swarmSize,
+           maxIterations, r1Min, r1Max,
+           r2Min, r2Max, c1Min, c1Max, c2Min, c2Max,
+           weightMin, weightMax, changeVelocity1, changeVelocity2,
+           functionType, dataDirectory, maxAge, name,
+           new SequentialSolutionListEvaluator<DoubleSolution>());
+  }
+
+  public DMOPSO(DoubleProblem problem, int swarmSize,
+                int maxIterations, double r1Min, double r1Max,
+                double r2Min, double r2Max, double c1Min, double c1Max, double c2Min, double c2Max,
+                double weightMin, double weightMax, double changeVelocity1, double changeVelocity2,
+                FunctionType functionType, String dataDirectory, int maxAge, String name,
+                SolutionListEvaluator<DoubleSolution> evaluator) {
     this.name = name;
     this.problem = problem;
     this.swarmSize = swarmSize;
@@ -106,7 +120,7 @@ public class DMOPSO implements Algorithm<List<DoubleSolution>> {
 
     this.dataDirectory = dataDirectory ;
 
-    evaluator = new SequentialSolutionListEvaluator<DoubleSolution>();
+    this.evaluator = evaluator;
 
     randomGenerator = JMetalRandom.getInstance() ;
 
@@ -485,7 +499,7 @@ public class DMOPSO implements Algorithm<List<DoubleSolution>> {
   @Override
   public void run() {
     swarm = createInitialSwarm() ;
-    evaluateSwarm(swarm) ;
+    swarm = evaluateSwarm(swarm) ;
     initializeVelocity(getSwarm());
 
     initializeUniformWeight();
@@ -509,8 +523,11 @@ public class DMOPSO implements Algorithm<List<DoubleSolution>> {
         }
        
         repairBounds(i);
+      }
 
-        problem.evaluate(swarm.get(i));
+      swarm = evaluateSwarm(swarm);
+
+      for (int i = 0 ; i < getSwarm().size(); i++) {
         updateReference(swarm.get(i));
         updateLocalBest(i);
       }
