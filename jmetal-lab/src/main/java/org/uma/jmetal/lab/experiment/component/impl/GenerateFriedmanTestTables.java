@@ -51,10 +51,10 @@ public class GenerateFriedmanTestTables<Result extends List<? extends Solution<?
   public GenerateFriedmanTestTables(Experiment<?, Result> experimentConfiguration) {
     this.experiment = experimentConfiguration ;
 
+    experiment.removeDuplicatedAlgorithms();
+
     numberOfAlgorithms = experiment.getAlgorithmList().size() ;
     numberOfProblems = experiment.getProblemList().size() ;
-
-    experiment.removeDuplicatedAlgorithms();
   }
 
   @Override
