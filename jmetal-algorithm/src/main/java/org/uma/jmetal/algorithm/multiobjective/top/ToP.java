@@ -92,7 +92,12 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
  *       NSGA-II-CDP.
  * </ul>
  *
- * <p>The details of PlatEMO are reproduced, except for the random numbers:
+ * <p>There is one exception: the DE operators of phase 1 combine all the variables, as in the
+ * paper, and the mutation can change any of them. In PlatEMO, the functions {@code DE_cr} and
+ * {@code DE_rb} take the number of variables from the size of the solution object, which is 1,
+ * instead of from its decision vector, so they only change the first variable of the base vector.
+ *
+ * <p>The other details of PlatEMO are reproduced, except for the random numbers:
  *
  * <ul>
  *   <li>The non-dominated sorting, jMetal's {@code FastNonDominatedSortRanking} with the
