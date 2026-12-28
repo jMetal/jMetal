@@ -112,7 +112,10 @@ Changelog
   (``_``, ``%``, ``&``...), so LaTeX code in the name of an algorithm or a problem is printed as is;
   the Friedman tables of the indicators that are better when higher, such as the hypervolume, had the
   ranking reversed, and now the best algorithm has the rank 1 for all the indicators (the right
-  ranking of an earlier table is the number of algorithms plus one, minus the ranking in the table).
+  ranking of an earlier table is the number of algorithms plus one, minus the ranking in the table);
+  ``IntegerSBXCrossover`` and ``IntegerPolynomialMutation`` round instead of truncating, which biased
+  the search towards zero, and ``InsertMutation`` inserts the element at the selected position, so the
+  results of the algorithms that use these operators change.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this

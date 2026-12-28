@@ -85,6 +85,20 @@ only includes the latest entries.
   - ``GenerateFriedmanTestTables`` can be used without other components before it
     (`#549 <https://github.com/jMetal/jMetal/pull/549>`_). It stopped with an exception, because it
     counted each run as an algorithm.
+  - ``IntegerSBXCrossover`` and ``IntegerPolynomialMutation`` round to the nearest integer
+    (`#543 <https://github.com/jMetal/jMetal/pull/543>`_). They truncated the values, which biased the
+    search towards zero, above all in variables with few values: in the range [0, 4], 40% of the
+    mutations decreased the value and only 0.1% increased it. In addition, a variable mutated by
+    ``IntegerPolynomialMutation`` always changes, by 1 at least, unless its bounds are equal; with the
+    rounding only, the mutation would have almost no effect in small ranges. The results of the
+    algorithms that use these operators, in integer problems and in mixed ones, change, also with a
+    fixed seed.
+  - ``InsertMutation`` inserts the element at the selected position
+    (`#552 <https://github.com/jMetal/jMetal/pull/552>`_). When the element moved forward it was
+    inserted one position before, so no element could be inserted at the last position and one of
+    every n mutations, with n the length of the permutation, did not change it. The results of the
+    algorithms that use it, such as those configured with the ``insert`` option of ``jmetal-auto``,
+    change, also with a fixed seed.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
