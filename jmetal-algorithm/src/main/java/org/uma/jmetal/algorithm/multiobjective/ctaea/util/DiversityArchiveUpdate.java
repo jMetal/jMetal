@@ -7,19 +7,19 @@ import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
 
 /**
- * Update of the diversity archive (DA) of C-TAEA, transcribed from the {@code UpdateDA} function
- * of PlatEMO. The DA ignores the constraints: it is filled with the solutions of the current DA
- * and the offspring that best complement the (already updated) convergence archive (CA) in the
- * subregions where the CA has few solutions.
+ * Update of the diversity archive (DA) of C-TAEA. It follows the {@code UpdateDA} function of
+ * PlatEMO, except in the ideal point, which is the one of the paper. The DA ignores the
+ * constraints: it is filled with the solutions of the current DA and the offspring that best
+ * complement the (already updated) convergence archive (CA) in the subregions where the CA has few
+ * solutions.
  *
  * <p>Both the candidates and the CA are associated with the subregions on their raw objectives.
  * In iteration {@code itr} (starting at 1), every subregion i (in order) with fewer than {@code
  * itr} solutions of the CA receives up to {@code itr} minus that number of candidates of the same
  * subregion: each time, the candidate with the smallest Tchebycheff value among the
  * non-dominated candidates of the subregion is moved to the new DA (the first one in case of a
- * tie), computed with the weight vector of the subregion and the ideal point of those
- * non-dominated candidates. The iterations go on until the DA has as many solutions as weight
- * vectors.
+ * tie), computed with the weight vector of the subregion and the ideal point of the current DA and
+ * the offspring. The iterations go on until the DA has as many solutions as weight vectors.
  *
  * <p>Solutions are removed from the candidates by identity, never with {@code equals}.
  *
@@ -56,6 +56,12 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
     int size = weights.length;
     List<S> candidates = new ArrayList<>(diversityArchive);
     candidates.addAll(offspring);
+    if (candidates.isEmpty()) {
+      return candidates;
+    }
+
+    double[] idealPoint =
+        Subregions.idealPoint(SolutionListUtils.getMatrixWithObjectiveValues(candidates));
     List<Integer> candidateRegions = new ArrayList<>(candidates.size());
     for (S candidate : candidates) {
       candidateRegions.add(Subregions.associate(candidate.objectives(), weights));
@@ -72,7 +78,8 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
       for (int region = 0; region < size && selected.size() < size; region++) {
         int missing = iteration - solutionsOfTheConvergenceArchive[region];
         for (int j = 0; j < missing; j++) {
-          int best = bestCandidateOfTheSubregion(candidates, candidateRegions, region);
+          int best =
+              bestCandidateOfTheSubregion(candidates, candidateRegions, region, idealPoint);
           if (best < 0) {
             break;
           }
@@ -93,7 +100,7 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
    * smallest Tchebycheff value, or -1 if the subregion has no candidates.
    */
   private int bestCandidateOfTheSubregion(
-      List<S> candidates, List<Integer> candidateRegions, int region) {
+      List<S> candidates, List<Integer> candidateRegions, int region, double[] idealPoint) {
     List<Integer> inRegion = new ArrayList<>();
     for (int i = 0; i < candidates.size(); i++) {
       if (candidateRegions.get(i) == region) {
@@ -121,7 +128,8 @@ public class DiversityArchiveUpdate<S extends Solution<?>> {
     for (int i = 0; i < nonDominated.size(); i++) {
       objectives[i] = candidates.get(nonDominated.get(i)).objectives();
     }
-    double[] tchebycheff = Subregions.tchebycheffInOwnSubregion(objectives, weights);
+    double[] tchebycheff =
+        Subregions.tchebycheffInOwnSubregion(objectives, weights, idealPoint);
     return nonDominated.get(Subregions.indexOfMinimum(tchebycheff));
   }
 }
