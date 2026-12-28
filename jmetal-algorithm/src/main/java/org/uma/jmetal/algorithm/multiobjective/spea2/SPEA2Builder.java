@@ -80,13 +80,24 @@ public class SPEA2Builder<S extends Solution<?>> implements AlgorithmBuilder<SPE
     return this;
   }
 
+  /**
+   * Sets the k of the density estimator, which uses the distance to the k-th nearest solution. It
+   * must be positive and lower than the population size.
+   */
   public SPEA2Builder<S> setK(int k) {
+    if (k < 1) {
+      throw new JMetalException("k must be positive: " + k);
+    }
     this.k = k ;
 
     return this;
   }
 
   public SPEA2<S> build() {
+    if (k >= populationSize) {
+      throw new JMetalException(
+          "k (" + k + ") must be lower than the population size (" + populationSize + ")");
+    }
     SPEA2<S> algorithm = null ;
     algorithm = new SPEA2<S>(problem, maxIterations, populationSize, crossoverOperator,
           mutationOperator, selectionOperator, evaluator, k);

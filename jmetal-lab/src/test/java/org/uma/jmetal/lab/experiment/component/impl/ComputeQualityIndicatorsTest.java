@@ -23,6 +23,7 @@ import org.uma.jmetal.problem.multiobjective.zdt.ZDT1;
 import org.uma.jmetal.qualityindicator.QualityIndicator;
 import org.uma.jmetal.qualityindicator.impl.Epsilon;
 import org.uma.jmetal.qualityindicator.impl.InvertedGenerationalDistance;
+import org.uma.jmetal.qualityindicator.impl.hypervolume.impl.PISAHypervolume;
 import org.uma.jmetal.solution.doublesolution.DoubleSolution;
 import org.uma.jmetal.util.errorchecking.exception.InvalidConditionException;
 
@@ -231,10 +232,27 @@ class ComputeQualityIndicatorsTest {
       // Assert
       List<String> rows =
           Files.readAllLines(experimentDirectory.resolve("QualityIndicatorSummary.csv"));
-      assertEquals("Algorithm,Problem,IndicatorName,ExecutionId,IndicatorValue", rows.get(0));
-      assertEquals(ALGORITHM + "," + PROBLEM + ",EP,0,1.0", rows.get(1));
-      assertEquals(ALGORITHM + "," + PROBLEM + ",EP,1,0.5", rows.get(2));
+      assertEquals("algorithm,instance,metric,run_id,value,maximize", rows.get(0));
+      assertEquals(ALGORITHM + "," + PROBLEM + ",EP,0,1.0,False", rows.get(1));
+      assertEquals(ALGORITHM + "," + PROBLEM + ",EP,1,0.5,False", rows.get(2));
       assertEquals(3, rows.size());
+    }
+
+    @Test
+    @DisplayName("given an indicator that is better when higher, then maximize is True")
+    void givenAHigherIsBetterIndicator_whenRunning_thenMaximizeIsTrue() throws Exception {
+      // Arrange
+      writeReferenceFront("0.0,10.0\n5.0,5.0\n10.0,0.0\n");
+      writeRun(0, "5.0,5.0\n");
+
+      // Act
+      new ComputeQualityIndicators<>(experiment(1, new PISAHypervolume())).run();
+
+      // Assert
+      List<String> rows =
+          Files.readAllLines(experimentDirectory.resolve("QualityIndicatorSummary.csv"));
+      assertTrue(rows.get(1).startsWith(ALGORITHM + "," + PROBLEM + ",HV,0,"));
+      assertTrue(rows.get(1).endsWith(",True"));
     }
   }
 
