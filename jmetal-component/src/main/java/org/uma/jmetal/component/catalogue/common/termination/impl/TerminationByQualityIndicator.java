@@ -5,6 +5,7 @@ import java.util.Map;
 import org.uma.jmetal.component.catalogue.common.termination.Termination;
 import org.uma.jmetal.qualityindicator.QualityIndicator;
 import org.uma.jmetal.solution.Solution;
+import org.uma.jmetal.util.ConstraintHandling;
 import org.uma.jmetal.util.NormalizeUtils;
 import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
@@ -12,7 +13,8 @@ import org.uma.jmetal.util.errorchecking.Check;
 /**
  * Class that allows to check the termination condition when current front is above a given
  * percentage of the value of a quality indicator applied to a reference front. An evaluations limit
- * is used to avoid an infinite loop if the value is never achieved.
+ * is used to avoid an infinite loop if the value is never achieved. Only the feasible solutions of
+ * the population are taken into account.
  *
  * @author Antonio J. Nebro
  */
@@ -73,7 +75,14 @@ public class TerminationByQualityIndicator implements Termination {
       evaluationsLimitReached = true;
       stoppingCondition = true ;
     } else {
-      double[][] front = SolutionListUtils.getMatrixWithObjectiveValues(population);
+      List<Solution<?>> feasibleSolutions =
+          population.stream().filter(ConstraintHandling::isFeasible).toList();
+      if (feasibleSolutions.isEmpty()) {
+        computedIndicatorValue = 0.0;
+        return false;
+      }
+
+      double[][] front = SolutionListUtils.getMatrixWithObjectiveValues(feasibleSolutions);
       double[][] normalizedFront =
           NormalizeUtils.normalize(
               front,
