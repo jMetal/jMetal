@@ -24,8 +24,8 @@ public class SimpleRandomMutation implements MutationOperator<DoubleSolution> {
 
   /** Constructor */
   public SimpleRandomMutation(double probability, RandomGenerator<Double> randomGenerator) {
-    if (probability < 0) {
-      throw new JMetalException("Mutation probability is negative: " + mutationProbability);
+    if (!(probability >= 0 && probability <= 1)) {
+      throw new JMetalException("Mutation probability is not in [0, 1]: " + probability);
     }
 
     this.mutationProbability = probability;

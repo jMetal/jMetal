@@ -97,10 +97,10 @@ public class PowerLawMutation implements MutationOperator<DoubleSolution> {
           double delta,
           RepairDoubleSolution solutionRepair,
           RandomGenerator<Double> randomGenerator) {
-    if (mutationProbability < 0 || mutationProbability > 1) {
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
       throw new JMetalException("Mutation probability must be in [0, 1]");
     }
-    if (delta <= 0) {
+    if (!(delta > 0)) {
       throw new JMetalException("Delta parameter must be positive");
     }
 
@@ -186,7 +186,7 @@ public class PowerLawMutation implements MutationOperator<DoubleSolution> {
    * @param mutationProbability The new mutation probability
    */
   public void mutationProbability(double mutationProbability) {
-    if (mutationProbability < 0 || mutationProbability > 1) {
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
       throw new JMetalException("Mutation probability must be in [0, 1]");
     }
     this.mutationProbability = mutationProbability;
@@ -207,7 +207,7 @@ public class PowerLawMutation implements MutationOperator<DoubleSolution> {
    * @param delta The new delta parameter
    */
   public void delta(double delta) {
-    if (delta <= 0) {
+    if (!(delta > 0)) {
       throw new JMetalException("Delta parameter must be positive");
     }
     this.delta = delta;

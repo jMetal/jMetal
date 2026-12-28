@@ -61,10 +61,10 @@ public class CDGMutation implements MutationOperator<DoubleSolution> {
   /** Constructor */
   public CDGMutation(double mutationProbability, double delta,
       RepairDoubleSolution solutionRepair) {
-    if (mutationProbability < 0) {
-      throw new JMetalException("Mutation probability is negative: " + mutationProbability) ;
-    } else if (delta < 0) {
-      throw new JMetalException("Distribution index is negative: " + delta) ;
+    if (!(mutationProbability >= 0 && mutationProbability <= 1)) {
+      throw new JMetalException("Mutation probability is not in [0, 1]: " + mutationProbability) ;
+    } else if (!(delta >= 0)) {
+      throw new JMetalException("Distribution index is negative or NaN: " + delta) ;
     }
     this.mutationProbability = mutationProbability;
     this.delta = delta;

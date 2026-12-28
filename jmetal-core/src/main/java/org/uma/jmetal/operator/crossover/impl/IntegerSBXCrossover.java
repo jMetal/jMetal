@@ -39,7 +39,7 @@ public class IntegerSBXCrossover implements CrossoverOperator<IntegerSolution> {
   /** Constructor */
   public IntegerSBXCrossover(double crossoverProbability, double distributionIndex, RandomGenerator<Double> randomGenerator) {
     Check.probabilityIsValid(crossoverProbability);
-    Check.valueIsNotNegative(distributionIndex);
+    Check.that(distributionIndex >= 0, "Distribution index is negative: " + distributionIndex);
 
     this.crossoverProbability = crossoverProbability ;
     this.distributionIndex = distributionIndex ;

@@ -45,6 +45,11 @@ public class NonUniformMutation implements MutationOperator<DoubleSolution> {
 
   /** Constructor */
   public NonUniformMutation(double mutationProbability, double perturbation, int maxIterations, RepairDoubleSolution solutionRepair, RandomGenerator<Double> randomGenenerator) {
+    Check.probabilityIsValid(mutationProbability, "mutationProbability");
+    Check.valueIsFinite(perturbation, "perturbation");
+    Check.valueIsNotNegative(perturbation, "perturbation");
+    Check.valueIsPositive(maxIterations, "maxIterations");
+
     this.perturbation = perturbation ;
     this.mutationProbability = mutationProbability ;
     this.maxIterations = maxIterations ;
