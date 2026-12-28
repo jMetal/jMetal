@@ -16,6 +16,10 @@ import org.uma.jmetal.util.pseudorandom.RandomGenerator;
  * If the lower and upper bounds of a variable are the same, no mutation is carried out and the
  * bound value is returned.
  *
+ * Otherwise, the result is rounded to the nearest integer and a mutated variable always changes its
+ * value: if the rounding leaves it as it was, the variable moves by 1 in the direction of the
+ * mutation, or in the opposite one if it is at that bound.
+ *
  * A {@link RepairDoubleSolution} object is used to decide the strategy to apply when a value is out
  * of range.
  *
@@ -134,9 +138,23 @@ public class IntegerPolynomialMutation implements MutationOperator<IntegerSoluti
           }
           y = y + deltaq * (yu - yl);
           y = solutionRepair.repairSolutionVariableValue(y, yl, yu);
+          if (Math.round(y) == solution.variables().get(i)) {
+            y = neighbor(solution.variables().get(i), rnd <= 0.5, bounds);
+          }
         }
-        solution.variables().set(i, (int) y);
+        solution.variables().set(i, (int) Math.round(y));
       }
     }
+  }
+
+  /**
+   * Returns the value at distance 1 in the given direction, or in the opposite one if the value is
+   * at that bound. The bounds must be different.
+   */
+  private static int neighbor(int value, boolean decrease, Bounds<Integer> bounds) {
+    if (decrease) {
+      return value > bounds.getLowerBound() ? value - 1 : value + 1;
+    }
+    return value < bounds.getUpperBound() ? value + 1 : value - 1;
   }
 }

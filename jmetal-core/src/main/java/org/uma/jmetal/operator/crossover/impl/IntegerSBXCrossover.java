@@ -151,11 +151,11 @@ public class IntegerSBXCrossover implements CrossoverOperator<IntegerSolution> {
             }
 
             if (randomGenerator.getRandomValue() <= 0.5) {
-              offspring.get(0).variables().set(i, (int)c2);
-              offspring.get(1).variables().set(i, (int)c1);
+              offspring.get(0).variables().set(i, (int) Math.round(c2));
+              offspring.get(1).variables().set(i, (int) Math.round(c1));
             } else {
-              offspring.get(0).variables().set(i, (int)c1);
-              offspring.get(1).variables().set(i, (int)c2);
+              offspring.get(0).variables().set(i, (int) Math.round(c1));
+              offspring.get(1).variables().set(i, (int) Math.round(c2));
             }
           } else {
             offspring.get(0).variables().set(i, valueX1);
