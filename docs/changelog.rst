@@ -159,6 +159,15 @@ only includes the latest entries.
     ``PowerLawMutation`` and ``LevyFlightMutation`` reject invalid parameters, such as a ``NaN`` or a
     probability above one, which they accepted (`#538 <https://github.com/jMetal/jMetal/pull/538>`_).
     A mutation probability above one, which was equivalent to one, now throws an exception.
+  - The reference fronts of ZCAT13 (2, 3, 4 and 6 objectives) and ZCAT16 (3, 4 and 6 objectives) are
+    exact (`#537 <https://github.com/jMetal/jMetal/pull/537>`_). Between 12% and 16% of the points of
+    those of ZCAT13 were dominated, and the fronts of both problems lacked some parts. **The values of
+    the indicators computed with the former files are not comparable.** ``ZCAT16.2D.csv`` and the fronts
+    of the other ZCAT problems do not change. ``scripts/zcat_reference_fronts.py`` generates them.
+  - The reference fronts of Srinivas (`#541 <https://github.com/jMetal/jMetal/pull/541>`_) and Osyczka2
+    (`#545 <https://github.com/jMetal/jMetal/pull/545>`_), and their copies in ``jmetal-auto``, are exact.
+    The former ones had dominated points, and that of Osyczka2 had gaps. The values of the indicators
+    computed with the former files are not exactly comparable.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the

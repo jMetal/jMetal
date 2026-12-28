@@ -127,7 +127,9 @@ Changelog
   ``ABYSSBuilder`` uses the mutation operator that is set, which was ignored;
   ``StochasticUniversalSampling`` shuffles the mating pool, whose solutions were mated with themselves
   or with their neighbors in the ranking; ``TerminationByQualityIndicator`` ignores the infeasible
-  solutions, with which a run could stop without having found any feasible one.
+  solutions, with which a run could stop without having found any feasible one; the reference fronts
+  of ZCAT13, ZCAT16 (with three or more objectives), Srinivas and Osyczka2 are exact, so the values
+  of the indicators computed with the former files are not comparable.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this
