@@ -118,7 +118,10 @@ Changelog
   ``InsertMutation`` inserts the element at the selected position, so the results of the algorithms
   that use these operators change; the strength of the non-uniform mutation of the algorithms of
   ``jmetal-auto`` decreases during the run, as it should, so the configurations that use it change;
-  ``ABYSSBuilder`` uses the mutation operator that is set, which was ignored.
+  ``ABYSSBuilder`` uses the mutation operator that is set, which was ignored;
+  ``StochasticUniversalSampling`` shuffles the mating pool, whose solutions were mated with themselves
+  or with their neighbors in the ranking; ``TerminationByQualityIndicator`` ignores the infeasible
+  solutions, with which a run could stop without having found any feasible one.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this

@@ -122,6 +122,15 @@ only includes the latest entries.
     sequentially (`#544 <https://github.com/jMetal/jMetal/pull/544>`_). The whole swarm is now evaluated
     with the evaluator in every iteration, so a multithreaded one can be used. The results do not
     change.
+  - The selection ``StochasticUniversalSampling`` shuffles the mating pool
+    (`#536 <https://github.com/jMetal/jMetal/pull/536>`_). It returned the solutions in the order of the
+    ranking and, as the variation mates consecutive solutions, most of them were mated with themselves
+    or with a neighbor in the ranking. The solutions selected are the same, but the results of the
+    algorithms that use it change, also with a fixed seed. No builder uses it by default.
+  - ``TerminationByQualityIndicator`` takes into account only the feasible solutions
+    (`#553 <https://github.com/jMetal/jMetal/pull/553>`_). In problems with constraints, a run could stop
+    as if it had succeeded without having found any feasible solution. Nothing changes in the problems
+    without constraints.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
