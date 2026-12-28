@@ -8,18 +8,16 @@ import org.uma.jmetal.util.errorchecking.Check;
 
 /**
  * Proportions that the restricted mating selection of C-TAEA uses to choose the archive of each
- * parent, computed as in the main loop of C-TAEA in PlatEMO (all the sorting uses Pareto
- * dominance on the objectives, without constraints):
+ * parent (rho_c and rho_d in Algorithm 4 of the paper): how the non-dominated solutions of the
+ * union of both archives are distributed between them. They add up to 1. The sorting uses Pareto
+ * dominance on the objectives, without constraints.
  *
- * @param convergenceShare the proportion Pc of non-dominated solutions of the union Hm = CA + DA
- *     in its first half (the CA), relative to the size of Hm
- * @param diversityShare the proportion Pd of non-dominated solutions of Hm in its second half
- *     (the DA), relative to the size of Hm
- * @param nonDominatedShareOfConvergenceArchive the proportion PC of non-dominated solutions of
- *     the CA, sorted alone
+ * @param convergenceShare the proportion of the non-dominated solutions of the union that belong to
+ *     the convergence archive (CA)
+ * @param diversityShare the proportion of the non-dominated solutions of the union that belong to
+ *     the diversity archive (DA)
  */
-public record MatingProportions(
-    double convergenceShare, double diversityShare, double nonDominatedShareOfConvergenceArchive) {
+public record MatingProportions(double convergenceShare, double diversityShare) {
 
   /**
    * Computes the proportions of two archives.
@@ -38,32 +36,20 @@ public record MatingProportions(
     union.addAll(diversityArchive);
     int[] fronts =
         NonDominatedSorting.frontNumbers(SolutionListUtils.getMatrixWithObjectiveValues(union));
-    int half = (union.size() + 1) / 2;
-    int nonDominatedInFirstHalf = 0;
-    int nonDominatedInSecondHalf = 0;
-    for (int i = 0; i < union.size(); i++) {
+    int ofConvergenceArchive = 0;
+    int ofDiversityArchive = 0;
+    for (int i = 0; i < fronts.length; i++) {
       if (fronts[i] == 1) {
-        if (i < half) {
-          nonDominatedInFirstHalf++;
+        if (i < convergenceArchive.size()) {
+          ofConvergenceArchive++;
         } else {
-          nonDominatedInSecondHalf++;
+          ofDiversityArchive++;
         }
       }
     }
 
-    int[] frontsOfConvergenceArchive =
-        NonDominatedSorting.frontNumbers(
-            SolutionListUtils.getMatrixWithObjectiveValues(convergenceArchive));
-    int nonDominatedInConvergenceArchive = 0;
-    for (int front : frontsOfConvergenceArchive) {
-      if (front == 1) {
-        nonDominatedInConvergenceArchive++;
-      }
-    }
-
+    double nonDominated = ofConvergenceArchive + ofDiversityArchive;
     return new MatingProportions(
-        (double) nonDominatedInFirstHalf / union.size(),
-        (double) nonDominatedInSecondHalf / union.size(),
-        (double) nonDominatedInConvergenceArchive / convergenceArchive.size());
+        ofConvergenceArchive / nonDominated, ofDiversityArchive / nonDominated);
   }
 }

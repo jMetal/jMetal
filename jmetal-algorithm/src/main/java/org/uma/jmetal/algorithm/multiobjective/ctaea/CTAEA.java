@@ -199,7 +199,7 @@ public class CTAEA<S extends Solution<?>> implements Algorithm<List<S>> {
           tournament.execute(
               firstParentFromConvergenceArchive ? convergenceArchive : diversityArchive);
       boolean secondParentFromConvergenceArchive =
-          random.nextDouble() < proportions.nonDominatedShareOfConvergenceArchive();
+          random.nextDouble() < proportions.convergenceShare();
       S secondParent =
           tournament.execute(
               secondParentFromConvergenceArchive ? convergenceArchive : diversityArchive);
