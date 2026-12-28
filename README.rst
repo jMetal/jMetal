@@ -116,7 +116,8 @@ Changelog
   ``IntegerSBXCrossover`` and ``IntegerPolynomialMutation`` round instead of truncating, which biased
   the search towards zero, ``IntegerSimpleRandomMutation`` can generate the upper bound, and
   ``InsertMutation`` inserts the element at the selected position, so the results of the algorithms
-  that use these operators change.
+  that use these operators change; the strength of the non-uniform mutation of the algorithms of
+  ``jmetal-auto`` decreases during the run, as it should, so the configurations that use it change.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this

@@ -108,6 +108,12 @@ only includes the latest entries.
     (`#539 <https://github.com/jMetal/jMetal/pull/539>`_). It wrote ``NaN`` into the variables, e.g. in
     OMOPSO with more iterations than those given to the mutation. The results do not change if the
     algorithm does not exceed them.
+  - The non-uniform mutation of the auto-configurable algorithms of ``jmetal-auto`` (``AutoNSGAII``,
+    ``AutoMOEAD``, ``AutoSMSEMOA``, ``AutoAGEMOEA``, ``AutoRVEA`` and ``AutoMOPSO``) receives the current
+    iteration. It always stayed in the first one, so its strength did not decrease during the run and
+    the parameter ``nonUniformMutationPerturbation`` had no effect. The results of the configurations
+    with ``--mutation nonUniform`` change, and those obtained with earlier versions by an automatic
+    configuration tool may not be the best ones any more.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
