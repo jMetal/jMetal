@@ -6,6 +6,7 @@ import java.util.List;
 import org.uma.jmetal.component.catalogue.ea.selection.Selection;
 import org.uma.jmetal.component.util.RankingAndDensityEstimatorPreference;
 import org.uma.jmetal.solution.Solution;
+import org.uma.jmetal.util.ListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
 import org.uma.jmetal.util.pseudorandom.JMetalRandom;
 
@@ -18,6 +19,11 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
  * of the population while still respecting fitness-proportionate probabilities.
  *
  * <p>Uses linear ranking to assign fitness values (similar to {@link RankingSelection}).
+ *
+ * <p>The pointers go through the population from the best solution to the worst one, so the selected
+ * solutions are shuffled before they are returned: the variation components mate consecutive
+ * solutions of the mating pool, which otherwise would be the same solution or solutions with
+ * neighboring ranks.
  *
  * <p>Control parameters: None. The selection pressure is determined by the linear ranking
  * scheme and cannot be adjusted independently. For adjustable selection pressure,
@@ -94,7 +100,7 @@ public class StochasticUniversalSampling<S extends Solution<?>> implements Selec
       matingPool.add(sortedList.get(currentIndex));
     }
 
-    return matingPool;
+    return ListUtils.randomSelectionWithoutReplacement(matingPoolSize, matingPool);
   }
 
   /**
