@@ -104,7 +104,9 @@ Changelog
   required by `SAES <https://github.com/jMetal/SAES>`_ (``algorithm,instance,metric,run_id,value,maximize``);
   ``OXDCrossover`` recombines the parents, as the order crossover does, instead of returning them
   swapped (`#535 <https://github.com/jMetal/jMetal/issues/535>`_), so the results of the algorithms
-  that use it change.
+  that use it change; the classic ``SMSEMOA`` uses the dominance comparator of its builder, which had
+  no effect, so by default it takes the constraints into account and its results on constrained
+  problems change. ``GDE3`` no longer stops with an exception on problems with constraints.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41``, whose variables were rounded to integers
   and are now continuous, as in the reference implementation of the RE suite: the results of this

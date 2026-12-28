@@ -47,6 +47,17 @@ only includes the latest entries.
     the algorithms that use it, such as those configured with ``CrossoverParameter`` for permutation
     problems, change. It also copies the parents when they have fewer than two genes, and has a
     constructor that takes the random generators, as ``PMXCrossover``.
+  - The classic ``SMSEMOA`` (``jmetal-algorithm``) uses the dominance comparator of its builder, which
+    had no effect (`#556 <https://github.com/jMetal/jMetal/pull/556>`_). The default one,
+    ``DominanceWithConstraintsComparator``, takes the constraints into account, so the results on
+    constrained problems change: the algorithm no longer keeps infeasible solutions in place of
+    feasible ones. The results on problems without constraints are the same. To ignore the
+    constraints, as before, set ``new DefaultDominanceComparator<>()``. The component-based
+    ``SMSEMOABuilder`` does not change: it still ignores the constraints by default.
+  - ``RankingAndCrowdingSelection`` accepts as many solutions as it has to select, instead of throwing
+    an exception (`#555 <https://github.com/jMetal/jMetal/pull/555>`_). ``GDE3`` stopped with that
+    exception when a generation ended with exactly the population size, which is frequent on
+    problems with constraints.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
