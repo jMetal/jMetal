@@ -4,6 +4,19 @@ Changelog
 This page lists the changes of the jMetal project, most recent first. The README of the project
 only includes the latest entries.
 
+* [12/28/2026] Four algorithms for constrained multi-objective optimization in ``jmetal-algorithm``,
+  which follow the reference code of PlatEMO. See :ref:`constraints`.
+
+  - CCMO (`#521 <https://github.com/jMetal/jMetal/pull/521>`_), the coevolutionary framework of Tian et
+    al. (IEEE TEVC 25(1), 2021), in the package ``org.uma.jmetal.algorithm.multiobjective.ccmo``.
+  - C-TAEA (`#524 <https://github.com/jMetal/jMetal/pull/524>`_), the two-archive evolutionary algorithm
+    of Li et al. (IEEE TEVC 23(2), 2019), in the package ``ctaea``. The ideal point of its Tchebycheff
+    functions is the one of the paper instead of the one of PlatEMO.
+  - ToP (`#525 <https://github.com/jMetal/jMetal/pull/525>`_), the two-phase framework of Liu and Wang
+    (IEEE TEVC 23(5), 2019) with NSGA-II in its second phase, in the package ``top``.
+  - CMOEA-MS (`#526 <https://github.com/jMetal/jMetal/pull/526>`_), the algorithm with two stages of
+    Tian et al. (IEEE Transactions on Cybernetics, 2022), in the package ``cmoeams``.
+
 * [12/27/2026] CF9-CF16 of the ``cf`` package store their constraints in the sign convention of
   jMetal and as the paper defines them (Zhou, Xiang and He, IEEE TEVC 25(1), 2021): besides the
   radius constraints, ``1 - (S + h)`` and, with a positive radius, ``S + h - r``, one value per

@@ -92,6 +92,10 @@ Install dependencies and run::
 Changelog
 ---------
 
+* [12/28/2026] Four algorithms for constrained multi-objective problems in ``jmetal-algorithm``: CCMO,
+  C-TAEA, ToP and CMOEA-MS. They follow the reference code of PlatEMO. See the `constraints section
+  <https://jmetal.readthedocs.io/en/latest/constraints.html>`_ of the documentation.
+
 * [12/27/2026] CF9-CF16 store their constraints in the sign convention of jMetal, one value per
   constrained angle as the paper defines them, and no longer precompute their violation. Their
   feasible regions and violation degrees do not change, but their numbers of constraints and of
