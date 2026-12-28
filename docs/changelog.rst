@@ -64,6 +64,13 @@ only includes the latest entries.
     in the opposite direction to the test. The significant differences are the same as before, and
     the symbols only change in those cases. The R script no longer stops when a run has ``NaN`` as
     the value of the indicator and the difference is significant.
+  - The LaTeX tables of the experiments (``GenerateLatexTablesWithStatistics``,
+    ``GenerateFriedmanTestTables`` and ``GenerateWilcoxonTestTablesWithR``) escape the names of the
+    algorithms, the problems, the indicators and the experiment
+    (`#547 <https://github.com/jMetal/jMetal/pull/547>`_). They did not compile properly if a name had
+    an underscore or another special character (``%``, ``&``, ``#``...). The names are now plain text:
+    LaTeX code included on purpose in a name, such as ``NSGA-II$_{D}$``, is printed literally instead
+    of being interpreted. The Friedman tables are written in UTF-8.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
