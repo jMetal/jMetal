@@ -99,6 +99,15 @@ only includes the latest entries.
     every n mutations, with n the length of the permutation, did not change it. The results of the
     algorithms that use it, such as those configured with the ``insert`` option of ``jmetal-auto``,
     change, also with a fixed seed.
+  - ``IntegerSimpleRandomMutation`` generates all the values between the bounds, both included, with the
+    same probability (`#542 <https://github.com/jMetal/jMetal/pull/542>`_). It never generated the
+    upper bound, nor the lower one if it was negative and, in ranges with both signs, zero came up
+    twice as often as the other values. The results of the algorithms that use it change, also with a
+    fixed seed.
+  - ``NonUniformMutation`` does not change the solution after its maximum number of iterations
+    (`#539 <https://github.com/jMetal/jMetal/pull/539>`_). It wrote ``NaN`` into the variables, e.g. in
+    OMOPSO with more iterations than those given to the mutation. The results do not change if the
+    algorithm does not exceed them.
 
 * [12/03/2026] jMetal 8.0.1 is released. It fixes ``RE41`` (car side impact), whose results are not
   comparable with those of earlier versions: its seven variables are now continuous, as in the
