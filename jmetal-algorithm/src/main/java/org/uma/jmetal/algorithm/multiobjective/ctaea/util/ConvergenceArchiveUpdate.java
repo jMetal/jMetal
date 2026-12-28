@@ -8,9 +8,10 @@ import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.errorchecking.Check;
 
 /**
- * Update of the convergence archive (CA) of C-TAEA, transcribed from the {@code UpdateCA}
- * function of PlatEMO. The candidates are the current CA and the offspring, and the new CA has
- * as many solutions as weight vectors (N):
+ * Update of the convergence archive (CA) of C-TAEA. It follows the {@code UpdateCA} function of
+ * PlatEMO, except in the ideal point of the truncation, which is the one of the paper. The
+ * candidates are the current CA and the offspring, and the new CA has as many solutions as weight
+ * vectors (N):
  *
  * <ul>
  *   <li>If exactly N candidates are feasible, they are the new CA.
@@ -23,7 +24,7 @@ import org.uma.jmetal.util.errorchecking.Check;
  *       the raw objectives, ignoring zero distances) are the candidates to be removed; among
  *       them, the one with the largest Tchebycheff value is removed, computed with the weight
  *       vector of its subregion (associated on the raw objectives) and the ideal point of the
- *       candidates.
+ *       accumulated fronts before the first removal.
  *   <li>If fewer than N candidates are feasible, all of them are kept, and the infeasible ones
  *       are sorted by non-dominated sorting on two values to minimize: the constraint violation
  *       and the Tchebycheff value, computed with the weight vector of its subregion (associated
@@ -89,14 +90,21 @@ public class ConvergenceArchiveUpdate<S extends Solution<?>> {
         NonDominatedSorting.frontNumbers(SolutionListUtils.getMatrixWithObjectiveValues(feasible));
     List<S> selected = new ArrayList<>();
     addFrontsUntilFull(feasible, fronts, selected);
+    double[] idealPoint =
+        Subregions.idealPoint(SolutionListUtils.getMatrixWithObjectiveValues(selected));
     while (selected.size() > weights.length) {
-      removeByIdentity(selected, worstOfTheMostCrowdedSubregion(selected));
+      removeByIdentity(selected, worstOfTheMostCrowdedSubregion(selected, idealPoint));
     }
     return selected;
   }
 
-  /** Returns the solution that the truncation of a set of feasible solutions removes. */
-  S worstOfTheMostCrowdedSubregion(List<S> solutions) {
+  /**
+   * Returns the solution that the truncation of a set of feasible solutions removes.
+   *
+   * @param solutions the solutions that remain
+   * @param idealPoint the ideal point of the Tchebycheff function
+   */
+  private S worstOfTheMostCrowdedSubregion(List<S> solutions, double[] idealPoint) {
     double[][] objectives = SolutionListUtils.getMatrixWithObjectiveValues(solutions);
     int[] regions = Subregions.associate(normalize(objectives), weights);
 
@@ -121,7 +129,7 @@ public class ConvergenceArchiveUpdate<S extends Solution<?>> {
     List<S> closest = closestSolutions(crowded);
     double[] tchebycheff =
         Subregions.tchebycheffInOwnSubregion(
-            SolutionListUtils.getMatrixWithObjectiveValues(closest), weights);
+            SolutionListUtils.getMatrixWithObjectiveValues(closest), weights, idealPoint);
     return closest.get(Subregions.indexOfMaximum(tchebycheff));
   }
 

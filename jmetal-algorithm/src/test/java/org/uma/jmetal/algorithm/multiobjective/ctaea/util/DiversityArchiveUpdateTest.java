@@ -74,8 +74,8 @@ class DiversityArchiveUpdateTest {
     @Test
     @DisplayName("given non-dominated candidates, when updating, then the best Tchebycheff wins")
     void givenNonDominatedCandidates_whenUpdating_thenTheBestTchebycheffValueWins() {
-      // Arrange: b and a are non-dominated in the first subregion; with the ideal point of both,
-      // (0, 0.9), the Tchebycheff value of a is 0.1 and the one of b is 5e4
+      // Arrange: b and a are non-dominated in the first subregion; with the ideal point of the
+      // candidates, (0, 0), the Tchebycheff value of a is 1 and the one of b is 5e4
       List<DoubleSolution> convergenceArchive = List.of(solution(0.0, 0.5, 0.5));
       DoubleSolution b = solution(0.0, 0.05, 0.9);
       DoubleSolution a = solution(0.0, 0.0, 1.0);
@@ -86,6 +86,24 @@ class DiversityArchiveUpdateTest {
 
       // Assert
       assertSameSolutions(List.of(a, q, b), result);
+    }
+
+    @Test
+    @DisplayName("given a subregion, when updating, then the ideal point is that of the candidates")
+    void givenTwoCandidatesInASubregion_whenUpdating_thenTheIdealPointIsTheOneOfAllTheCandidates() {
+      // Arrange: b and c are non-dominated in the second subregion. With the ideal point of the
+      // archive and the offspring, (0, 0), their Tchebycheff values are 1.2 and 1.1; with the one
+      // of both, (0.4, 0.5), they would be 0.2 and 0.3, and b would be selected
+      DoubleSolution a = solution(0.0, 0.0, 1.0);
+      DoubleSolution b = solution(0.0, 0.4, 0.6);
+      DoubleSolution c = solution(0.0, 0.55, 0.5);
+      DoubleSolution d = solution(0.0, 1.0, 0.0);
+
+      // Act
+      List<DoubleSolution> result = update.update(List.of(), List.of(a, b), List.of(c, d));
+
+      // Assert
+      assertSameSolutions(List.of(a, c, d), result);
     }
 
     @Test
@@ -119,6 +137,17 @@ class DiversityArchiveUpdateTest {
 
       // Assert
       assertSameSolutions(List.of(q), result);
+    }
+
+    @Test
+    @DisplayName("given no candidates, when updating, then the archive is empty")
+    void givenNoCandidates_whenUpdating_thenTheArchiveIsEmpty() {
+      // Act
+      List<DoubleSolution> result =
+          update.update(List.of(solution(0.0, 0.5, 0.5)), List.of(), List.of());
+
+      // Assert
+      assertSameSolutions(List.of(), result);
     }
   }
 
